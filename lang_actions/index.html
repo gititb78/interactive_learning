@@ -89,15 +89,18 @@
   label.tlabel{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
 
   /* שפות (פאנל עזר) */
-  details.langs{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px}
-  details.langs summary{padding:12px 16px;font-weight:700;color:var(--blue);list-style:none;display:flex;justify-content:space-between}
-  details.langs summary::-webkit-details-marker{display:none}
-  details.langs summary::after{content:"▾";color:var(--muted)}
-  details.langs[open] summary::after{content:"▴"}
-  .lang{display:flex;gap:10px;align-items:flex-start;padding:8px 16px;border-top:1px solid var(--line)}
-  .lang .tag{flex:0 0 auto;background:var(--blue);color:#0f1622;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;
-    font-family:'Cambria Math','Times New Roman',serif;font-weight:700}
-  .lang div{padding-top:4px}
+  .langs{position:sticky;top:var(--hdr,58px);z-index:5;background:#161b26;border:1px solid #3d5578;border-radius:12px;
+    margin:0 0 14px;padding:6px 10px 8px;box-shadow:0 8px 14px -6px rgba(0,0,0,.65)}
+  .langs .lt{font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:2px}
+  .lang{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:.86rem;line-height:1.4;border-top:1px solid #262e3d}
+  .lang:first-of-type{border-top:none}
+  .lang .tag{flex:0 0 auto;color:var(--blue);font-family:'Cambria Math','Times New Roman',serif;font-weight:700;font-size:1rem;min-width:24px}
+  .lang .m{font-size:1.08em}
+  @media (min-width:640px){.langs .list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.lang:nth-of-type(2){border-top:none}}
+
+  .ex{background:#1b2433;border-radius:10px;padding:10px 12px;border-right:4px solid var(--blue)}
+  .chal{background:var(--card2);border:1px dashed #4a5568;border-radius:12px;padding:10px 12px;margin-top:6px}
+  .chal-q{margin-bottom:2px}
 
   /* דוגמת שרשור */
   table.pairs{width:100%;border-collapse:collapse;margin:8px 0;direction:rtl}
@@ -142,6 +145,24 @@
   .toc button.item.cur{background:var(--card2);color:var(--accent);font-weight:700}
   .toc button.item .done{color:var(--green);margin-left:6px}
 
+  /* מסך פתיחה */
+  .hero{min-height:calc(100dvh - 200px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0 20px;
+    background:radial-gradient(closest-side at 50% 25%,rgba(244,183,64,.13),transparent)}
+  .hero-auto{width:min(82%,320px);margin-bottom:22px}
+  .hero-auto .st{font-family:'Cambria Math','Times New Roman',serif;font-size:17px;fill:#e9ecf2;text-anchor:middle}
+  .hero-auto .lb{font-family:'Cambria Math','Times New Roman',serif;font-size:15px;fill:#a3abbb;text-anchor:middle}
+  .hero-kicker{color:var(--muted);font-size:1rem;font-weight:500;letter-spacing:.5px}
+  .hero-title{font-size:2.3rem;font-weight:800;margin:2px 0 0;line-height:1.15}
+  .hero-sep{width:60px;height:4px;border-radius:4px;background:var(--accent);margin:16px auto}
+  .hero-chapter{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .chip{background:var(--accent);color:#1a1405;font-weight:800;border-radius:999px;padding:3px 16px;font-size:.95rem}
+  .hero-topic{font-size:1.6rem;font-weight:700;color:var(--accent)}
+  .hero-note{margin:26px 0 18px;max-width:420px}
+  .hero-go{min-width:200px;font-size:1.05rem}
+  .hero-credit{margin-top:22px;font-size:.85rem;color:var(--muted)}
+  .hero-credit b{color:var(--text)}
+  @media (min-width:640px){.hero-title{font-size:2.9rem}.hero-topic{font-size:1.9rem}}
+
   @media (min-width:640px){
     body{font-size:18px}
     h1{font-size:1.85rem}
@@ -154,7 +175,7 @@
 
 <header>
   <div class="brand">
-    <span>מבואות עירון | <b>מודלים חישוביים · פרק 4</b></span>
+    <span>מבואות עירון | <b>גיתית בר-אל כהן</b></span>
     <button class="menu-btn" id="menuBtn" aria-label="תוכן העניינים">☰ תוכן</button>
   </div>
   <div class="bar"><i id="bar"></i></div>
@@ -192,13 +213,37 @@ const LANGS_B = [
   ['L₅', m('{ aᵐbⁿcᵐ | n ≥ 1, m ≥ 0 }')],
   ['L₆', m('{ cⁿ | n ≥ 0 }')]
 ];
-function langsPanel(list, title, open){
-  return `<details class="langs" ${open?'open':''}><summary><span>${title}</span></summary>
-    ${list.map(([t,d])=>`<div class="lang"><span class="tag">${t}</span><div>${d}</div></div>`).join('')}
-  </details>`;
+const LANGS_EX = [
+  ['L₁','כל המילים שמתחילות ב-a'],
+  ['L₂','כל המילים שמתחילות ב-b'],
+  ['L₃','כל המילים שמתחילות ב-aa']
+];
+// פאנל השפות – תמיד פתוח ונשאר צמוד למעלה בזמן גלילה
+function langsPanel(list, title){
+  return `<div class="langs"><div class="lt">${title}</div><div class="list">
+    ${list.map(([t,d])=>`<div class="lang"><span class="tag">${t}</span><span>${d}</span></div>`).join('')}
+  </div></div>`;
 }
-const PANEL_A = o => langsPanel(LANGS_A,'השפות (מעל הא"ב '+m('{a,b}')+')',o);
-const PANEL_B = o => langsPanel(LANGS_B,'השפות של השאלה',o);
+const PANEL_A = () => langsPanel(LANGS_A,'השפות מעל הא"ב '+m('{a,b}'));
+const PANEL_B = () => langsPanel(LANGS_B,'השפות של השאלה');
+const PANEL_EX = () => langsPanel(LANGS_EX,'שפות לדוגמה מעל הא"ב '+m('{a,b}'));
+// שאלת אתגר עם חשיפה בלחיצה
+const chal = (id,q,a) => `<div class="chal"><div class="chal-q">🧩 <b>אתגר:</b> ${q}</div>
+  <div class="row" style="margin-bottom:0"><button class="btn ghost" data-reveal="${id}">חשבתי – הראו לי</button></div>
+  <div class="reveal" id="r_${id}"><div class="ans neutral">${a}</div></div></div>`;
+const C1='#8fb3ea', C2='#f4b740';
+const vtxt=(x,y,t)=>`<text x="${x}" y="${y}" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">${t}</text>`;
+const VENN={
+  sub:`<circle cx="150" cy="80" r="72" fill="${C2}" fill-opacity=".18" stroke="${C2}" stroke-width="2"/>
+       <circle cx="135" cy="90" r="36" fill="${C1}" fill-opacity=".35" stroke="${C1}" stroke-width="2"/>${vtxt(135,96,'L₁')}${vtxt(190,45,'L₂')}`,
+  uni:`<circle cx="115" cy="80" r="62" fill="${C1}" fill-opacity=".45" stroke="${C1}" stroke-width="2"/>
+       <circle cx="185" cy="80" r="62" fill="${C1}" fill-opacity=".45" stroke="${C2}" stroke-width="2"/>${vtxt(85,86,'L₁')}${vtxt(215,86,'L₂')}`,
+  int:`<defs><clipPath id="cp"><circle cx="115" cy="80" r="62"/></clipPath></defs>
+       <circle cx="115" cy="80" r="62" fill="none" stroke="${C1}" stroke-width="2"/>
+       <circle cx="185" cy="80" r="62" fill="none" stroke="${C2}" stroke-width="2"/>
+       <circle cx="185" cy="80" r="62" fill="${C1}" fill-opacity=".55" clip-path="url(#cp)"/>${vtxt(80,86,'L₁')}${vtxt(220,86,'L₂')}`
+};
+const venn=k=>`<svg class="venn" viewBox="0 0 300 160">${VENN[k]}</svg>`;
 
 const thinkBox = id => `<label class="tlabel" for="t_${id}">כתבו כאן את התשובה שלכם (רק בשבילכם – לא נשלח לשום מקום):</label>
   <textarea id="t_${id}" dir="auto" data-save="${id}"></textarea>`;
@@ -241,19 +286,34 @@ const sec = name => S.section = name;
 function step(o){ o.section = S.section; S.push(o); }
 
 sec('פתיחה');
-step({title:'פעולות על שפות', kicker:'לימוד עצמי · מודלים חישוביים פרק 4', html:`
-  <div class="card">
-    <p>החסרתם את השיעור? כאן תעברו על כל החומר, שלב אחרי שלב.</p>
-    <ul class="b">
-      <li>משלים, שרשור, חזקה והיפוך של שפות</li>
-      <li>חזרה על שפה חלקית, איחוד וחיתוך</li>
-      <li>תרגול: 7 טענות נכון / לא נכון</li>
-      <li>שאלה לדוגמה עם 10 סעיפים</li>
-    </ul>
-  </div>
-  <div class="note"><b>איך זה עובד?</b><br>
-    בכל שאלה – <b>קודם חושבים לבד</b>, ורק אחר כך חושפים את התשובה. ככה לומדים באמת 💪</div>
-  <p class="hint">ההתקדמות נשמרת בטלפון / במחשב שלכם, אז אפשר לסגור ולחזור אחר כך.</p>`});
+step({title:'פתיחה', hero:true, html:`
+  <section class="hero">
+    <svg class="hero-auto" viewBox="0 0 320 130" aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#a3abbb"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#f4b740"/></marker></defs>
+      <line x1="8" y1="38" x2="34" y2="58" stroke="#f4b740" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle cx="52" cy="70" r="20" fill="#1c212b" stroke="#f4b740" stroke-width="2"/>
+      <text x="52" y="76" class="st">q₀</text>
+      <line x1="72" y1="70" x2="138" y2="70" stroke="#a3abbb" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="105" y="60" class="lb">a</text>
+      <circle cx="160" cy="70" r="20" fill="#1c212b" stroke="#f4b740" stroke-width="2"/>
+      <text x="160" y="76" class="st">q₁</text>
+      <line x1="180" y1="70" x2="244" y2="70" stroke="#a3abbb" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="212" y="60" class="lb">b</text>
+      <circle cx="268" cy="70" r="20" fill="#f4b740" stroke="#f4b740" stroke-width="2"/>
+      <circle cx="268" cy="70" r="25" fill="none" stroke="#f4b740" stroke-width="2"/>
+      <text x="268" y="76" class="st" style="fill:#1a1405;font-weight:700">q₂</text>
+      <path d="M256,93 C246,122 290,122 280,93" fill="none" stroke="#a3abbb" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="268" y="127" class="lb">a,b</text>
+    </svg>
+    <div class="hero-kicker">אפליקציה ללימוד עצמי</div>
+    <h1 class="hero-title">מודלים חישוביים</h1>
+    <div class="hero-sep"></div>
+    <div class="hero-chapter"><span class="chip">פרק 4</span><span class="hero-topic">פעולות על שפות</span></div>
+    <div class="note hero-note">💡 תנסו לחשוב לבד לפני חשיפת הפתרון</div>
+    <button class="btn hero-go" onclick="go(1)">בואו נתחיל ←</button>
+    <div class="hero-credit">נבנה על ידי <b>גיתית בר-אל כהן</b> · מבואות עירון</div>
+  </section>`});
 
 sec('מושגים וחזרה');
 step({title:'לפני שמתחילים', kicker:'מושגי יסוד', html:`
@@ -273,21 +333,43 @@ step({title:'לפני שמתחילים', kicker:'מושגי יסוד', html:`
   <div class="note"><b>שימו לב:</b> ${m('∅')} – שפה ריקה – אינה המילה הריקה ${m('ε')}!</div>`});
 
 step({title:'פעולות על שפות', kicker:'שפה חלקית, איחוד, חיתוך', html:`
-  <div class="venn-tabs">
-    <button data-venn="sub" class="on">שפה חלקית</button>
-    <button data-venn="uni">איחוד</button>
-    <button data-venn="int">חיתוך</button>
+  ${PANEL_EX()}
+  <p class="hint" style="margin:-4px 0 12px">את השפות האלה נשתמש בדוגמאות של הפעולות. הן נשארות למעלה כל הזמן.</p>
+  <div class="card">
+    <h2>שפה חלקית</h2>
+    ${venn('sub')}
+    <div class="formula-box"><span class="m big">L₁ ⊆ L₂</span></div>
+    <p>${m('L₁')} שפה חלקית ל-${m('L₂')} ⟺ כל המילים של ${m('L₁')} נמצאות גם ב-${m('L₂')}</p>
+    <div class="ex"><b>בדוגמה:</b> ${m('L₃ ⊆ L₁')}<br>כל מילה שמתחילה ב-aa מתחילה גם ב-a, ולכן כל המילים של ${m('L₃')} נמצאות גם ב-${m('L₁')}.</div>
   </div>
   <div class="card">
-    <svg class="venn" viewBox="0 0 300 170" id="vennSvg"></svg>
-    <div id="vennText"></div>
-  </div>`, init: initVenn});
+    <h2>איחוד של שפות</h2>
+    ${venn('uni')}
+    <div class="formula-box"><span class="m big">L₁ ∪ L₂</span></div>
+    <p>השפה שמכילה את כל המילים שנמצאות לפחות באחת מהשפות</p>
+    ${chal('exUni', `מהי השפה ${m('L₁ ∪ L₂')}?`,
+      `כל המילים מעל ${m('{a,b}')} שמתחילות ב-a או ב-b – כלומר <b>כל המילים חוץ מהמילה הריקה</b> ${m('ε')}.<br>
+       ${m('ε')} לא מתחילה באף אות, ולכן היא לא ב-${m('L₁')} וגם לא ב-${m('L₂')}.`)}
+  </div>
+  <div class="card">
+    <h2>חיתוך של שפות</h2>
+    ${venn('int')}
+    <div class="formula-box"><span class="m big">L₁ ∩ L₂</span></div>
+    <p>השפה שמכילה את כל המילים שנמצאות בשתי השפות</p>
+    ${chal('exInt', `מהי השפה ${m('L₁ ∩ L₂')}?`,
+      `${m('L₁ ∩ L₂ = ∅')}<br>אין מילה שמתחילה גם ב-a וגם ב-b, ולכן החיתוך הוא השפה הריקה.`)}
+  </div>`});
 
 step({title:'פעולות על שפות', kicker:'משלים, שרשור, היפוך', html:`
+  ${PANEL_EX()}
   <div class="card">
     <h2>שפת משלים של השפה ${m('L')}</h2>
     <div class="formula-box"><span class="big">${comp}</span></div>
     <p>השפה של כל המילים מעל אותו א"ב שאינן שייכות ל-${m('L')}</p>
+    ${chal('exComp', `מהי שפת המשלים של ${m('L₁')}?`,
+      `<div class="formula-box" style="margin-top:0"><span class="m big"><span class="ov">L₁</span></span></div>
+       כל המילים מעל ${m('{a,b}')} שלא מתחילות ב-a: כל המילים שמתחילות ב-b, <b>וגם המילה הריקה</b> ${m('ε')}.<br>
+       כלומר: ${m('L₂ ∪ {ε}')}`)}
   </div>
   <div class="card">
     <h2>שפת שרשור של השפות ${m('L₁')} ו-${m('L₂')}</h2>
@@ -298,6 +380,8 @@ step({title:'פעולות על שפות', kicker:'משלים, שרשור, היפ
     <h2>שפת היפוך (Reverse) של השפה ${m('L')}</h2>
     <div class="formula-box stack"><span class="m big">R(L)</span><span class="m w">abb → bba</span></div>
     <p>השפה שמכילה את כל המילים ההפוכות למילים בשפה הנתונה</p>
+    ${chal('exRev', `מהי השפה ${m('R(L₁)')}?`,
+      `כל המילים מעל ${m('{a,b}')} <b>שמסתיימות</b> ב-a.<br>כשהופכים מילה, האות הראשונה הופכת לאחרונה.`)}
   </div>`});
 
 sec('שרשור');
@@ -532,7 +616,7 @@ const main=document.getElementById('main');
 function render(){
   const s=S[st.i];
   st.seen[st.i]=1; save();
-  main.innerHTML=`<div class="kicker">${s.kicker||''}</div><h1>${s.title}</h1>${s.html}`;
+  main.innerHTML = s.hero ? s.html : `<div class="kicker">${s.kicker||''}</div><h1>${s.title}</h1>${s.html}`;
   document.getElementById('count').textContent=`${st.i+1} / ${S.length}`;
   document.getElementById('bar').style.width=((st.i+1)/S.length*100)+'%';
   document.getElementById('prevBtn').disabled=st.i===0;
@@ -605,34 +689,6 @@ function wire(){
   });
 }
 
-function initVenn(){
-  const svg=document.getElementById('vennSvg'), txt=document.getElementById('vennText');
-  const C1='#8fb3ea', C2='#f4b740';
-  const views={
-    sub:{svg:`<circle cx="150" cy="85" r="75" fill="${C2}" fill-opacity=".18" stroke="${C2}" stroke-width="2"/>
-              <circle cx="135" cy="95" r="38" fill="${C1}" fill-opacity=".35" stroke="${C1}" stroke-width="2"/>
-              <text x="135" y="101" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₁</text>
-              <text x="190" y="50" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₂</text>`,
-         t:`<div class="formula-box"><span class="m big">L₁ ⊆ L₂</span></div><p>${m('L₁')} שפה חלקית ל-${m('L₂')} ⟺ כל המילים של ${m('L₁')} נמצאות גם ב-${m('L₂')}</p>`},
-    uni:{svg:`<circle cx="115" cy="85" r="65" fill="${C1}" fill-opacity=".45" stroke="${C1}" stroke-width="2"/>
-              <circle cx="185" cy="85" r="65" fill="${C1}" fill-opacity=".45" stroke="${C2}" stroke-width="2"/>
-              <text x="85" y="91" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₁</text>
-              <text x="215" y="91" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₂</text>`,
-         t:`<div class="formula-box"><span class="m big">L₁ ∪ L₂</span></div><p>השפה שמכילה את כל המילים שנמצאות לפחות באחת מהשפות</p>`},
-    int:{svg:`<defs><clipPath id="cp"><circle cx="115" cy="85" r="65"/></clipPath></defs>
-              <circle cx="115" cy="85" r="65" fill="none" stroke="${C1}" stroke-width="2"/>
-              <circle cx="185" cy="85" r="65" fill="none" stroke="${C2}" stroke-width="2"/>
-              <circle cx="185" cy="85" r="65" fill="${C1}" fill-opacity=".55" clip-path="url(#cp)"/>
-              <text x="80" y="91" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₁</text>
-              <text x="220" y="91" fill="#e9ecf2" font-size="18" text-anchor="middle" font-family="serif">L₂</text>`,
-         t:`<div class="formula-box"><span class="m big">L₁ ∩ L₂</span></div><p>השפה שמכילה את כל המילים שנמצאות בשתי השפות</p>`}
-  };
-  const set=k=>{svg.innerHTML=views[k].svg; txt.innerHTML=views[k].t;
-    main.querySelectorAll('[data-venn]').forEach(b=>b.classList.toggle('on',b.dataset.venn===k));};
-  main.querySelectorAll('[data-venn]').forEach(b=>b.onclick=()=>set(b.dataset.venn));
-  set('sub');
-}
-
 function initPairs(){
   const rows=[...document.querySelectorAll('#pairs tr.hid')], btn=document.getElementById('pairBtn');
   let k=0;
@@ -685,6 +741,8 @@ function buildToc(){
 document.getElementById('menuBtn').onclick=()=>{buildToc(); toc.classList.add('show');};
 toc.onclick=e=>{ if(e.target===toc) toc.classList.remove('show'); };
 
+const setHdr=()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px');
+window.addEventListener('resize',setHdr); setHdr();
 render();
 </script>
 </body>
