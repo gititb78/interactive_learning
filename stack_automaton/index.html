@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>סימולטור אוטומט מחסנית</title>
-<meta name="claude:search" content="סימולטור של אוטומט מחסנית דטרמיניסטי לשפה a בחזקת n ואז b בחזקת n. מקלידים מילה, ורואים צעד אחר צעד את המעברים בגרף, את תוכן המחסנית ואת המסלול, ובסוף אם המילה מתקבלת. עיצוב כהה בעברית. Pushdown automaton (PDA) stack simulator, computational models.">
+<meta name="claude:search" content="סימולטור של אוטומטי מחסנית דטרמיניסטיים. בוחרים שפה, למשל a בחזקת n ואז b בחזקת n, או אחת משש שפות של תרגילים. קודם רואים רק את השפה, ובלחיצה נחשפים גרף האוטומט, המחסנית והמסלול. מקלידים מילה ומריצים צעד אחר צעד עד שרואים אם היא מתקבלת. עיצוב כהה בעברית. Pushdown automaton (PDA) stack simulator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#10151c;--panel:#1c2632;--line:#3b4a5c;--ink:#f2f5f7;--soft:#a9b8c6;--a:#4fd1c5;--b:#ff8a7a;--s:#ffc857;--yes:#7bd88f}
+:root{color-scheme:dark;--bg:#10151c;--panel:#1c2632;--line:#3b4a5c;--ink:#f2f5f7;--soft:#a9b8c6;--a:#4fd1c5;--b:#ff8a7a;--s:#ffc857;--c:#b9a5ff;--yes:#7bd88f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
 main,header{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-.a{color:var(--a)}.b{color:var(--b)}.A{color:var(--a)}.S{color:var(--s)}
+.a{color:var(--a)}.b{color:var(--b)}.c{color:var(--c)}.A{color:var(--a)}.S{color:var(--s)}
 bdi,.ltr{direction:ltr;unicode-bidi:isolate}
 :focus-visible{outline:3px solid var(--s);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -34,13 +34,27 @@ button.main:hover:not(:disabled){background:#ffd98a}
 .ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;color:var(--soft)}
 .ex button{min-height:44px;padding:0 14px;font:700 18px/1 "Courier New",monospace;background:none;border:1.5px solid var(--line)}
 .ex button.he{font:500 16px/1 Heebo,Arial,sans-serif}
+.pick{display:flex;gap:10px;align-items:center}
+select{height:48px;font:500 17px Heebo,Arial,sans-serif;background:var(--panel);color:var(--ink);border:0;border-radius:8px;padding:0 10px;max-width:100%}
+[hidden]{display:none!important}
+#cover{display:grid;justify-items:center;align-content:center;gap:clamp(24px,5vh,48px);min-height:max(330px,calc(100vh - 170px));text-align:center}
+#cover p{margin:0;font-size:clamp(20px,2.4vw,28px);color:var(--soft)}
+#big{font-size:clamp(30px,6.4vw,84px);font-weight:800;line-height:1.25}
+#cover button{font-size:22px;min-height:62px;padding:0 32px}
 #msg{color:var(--b);font-weight:500;margin:0}
 </style>
 <header>
   <h1>סימולטור אוטומט מחסנית</h1>
-  <div class="lang ltr">L = { <span class="a">a</span><sup>n</sup><span class="b">b</span><sup>n</sup> | n ≥ 0 }</div>
+  <div class="lang ltr" id="lang"></div>
+  <div class="pick"><label for="pda">השפה</label><select id="pda"></select></div>
 </header>
 <main>
+<section id="cover">
+  <p>איך ייראה אוטומט מחסנית שמקבל את השפה הזו?</p>
+  <div class="ltr" id="big"></div>
+  <button class="main" id="show" type="button">הצגת האוטומט והרצה</button>
+</section>
+<div id="lab" hidden>
 <form id="form">
   <label for="word">המילה</label>
   <input id="word" value="aabb" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="msg">
@@ -49,9 +63,9 @@ button.main:hover:not(:disabled){background:#ffd98a}
   <button id="prev" type="button">צעד אחורה</button>
   <button id="reset" type="button">מההתחלה</button>
   <label for="speed" style="font-weight:400;color:var(--soft)">קצב</label>
-  <select id="speed" style="height:48px;font:500 16px Heebo,Arial;background:var(--panel);color:var(--ink);border:0;border-radius:8px;padding:0 10px"><option value="2600">איטי</option><option value="1700" selected>רגיל</option><option value="900">מהיר</option></select>
+  <select id="speed"><option value="2600">איטי</option><option value="1700" selected>רגיל</option><option value="900">מהיר</option></select>
 </form>
-<div class="ex" id="ex">לדוגמה:</div>
+<div class="ex"><span>לדוגמה:</span><span class="ex" id="ex" style="margin:0"></span><button class="he" id="hide" type="button" style="margin-inline-start:auto">הסתרת האוטומט</button></div>
 <p id="msg" role="alert"></p>
 
 <style>
@@ -80,7 +94,7 @@ h2{font-size:18px;margin:0 0 8px;color:var(--soft);font-weight:500}
 #ring.bad{stroke:var(--b)}
 #box{height:clamp(230px,calc(100vh - 400px),340px);border:4px solid var(--soft);border-top:0;display:flex;flex-direction:column-reverse;gap:4px;padding:5px;margin-top:10px}
 #box div{height:var(--h,52px);flex:none;border-radius:6px;display:grid;place-items:center;color:var(--bg);font:700 min(28px,calc(var(--h,52px)*.62))/1 "Courier New",monospace}
-#box .A{background:var(--a)}#box .S{background:var(--s)}
+#tape i{font-size:18px}#box .A{background:var(--a)}#box .S{background:var(--s)}
 #box .in{animation:drop .65s cubic-bezier(.4,0,.5,1)}
 #box .out{animation:lift .65s cubic-bezier(.5,0,.6,1) forwards}
 @keyframes drop{from{transform:translateY(-300px);opacity:0}25%{opacity:1}}
@@ -99,8 +113,9 @@ tr.cur td{background:var(--panel)}
 <div id="say" aria-live="polite"></div>
 <div class="stage">
   <section><h2>המסלול</h2><div class="path" id="scroll"><table><thead><tr><th>קלט</th><th>בראש</th><th>פעולה</th><th>למצב</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-  <section class="g"><svg id="graph" viewBox="0 0 640 430" role="img" aria-label="גרף האוטומט"></svg></section>
+  <section class="g"><svg id="graph" role="img" aria-label="גרף האוטומט"></svg></section>
   <section><h2 style="text-align:center;margin:0">המחסנית</h2><div id="box"></div><p id="top"></p></section>
+</div>
 </div>
 </main>
 <style>
@@ -115,81 +130,117 @@ footer{margin-top:auto;padding:0 16px 8px;text-align:left;font-size:13px;color:v
 const $ = id => document.getElementById(id);
 const EMPTY = '⊥';
 
-// ---------- האוטומט: "מצב,קלט,ראש" -> מצב חדש, פעולה, אות ----------
-const START = 'q0', ACCEPT = ['q0', 'q2'];
-const DELTA = {
-  'q0,a,⊥': ['q1', 'דחוף', 'S'],
-  'q1,a,S': ['q1', 'דחוף', 'A'],
-  'q1,a,A': ['q1', 'דחוף', 'A'],
-  'q1,b,S': ['q2', 'שלוף', 'S'],
-  'q1,b,A': ['q3', 'שלוף', 'A'],
-  'q3,b,A': ['q3', 'שלוף', 'A'],
-  'q3,b,S': ['q2', 'שלוף', 'S']
-};
+// ---------- האוטומטים ----------
+// מעבר: "קלט, ראש המחסנית, מה דוחפים". '-' = שלוף, '=' = ללא שינוי (לל"ש)
+// קשת: [ממצב, למצב, מעברים, מקום התוויות x,y (מרכז השורה האחרונה), אפשרויות]
+//   b = עיקול, o = הסטה הצידה, loop = כיוון הלולאה
+const X = [80, 305, 530];
+const PDAS = [
+  { id: 'anbn', name: 'aⁿbⁿ', lang: 'a^nb^n | n ≥ 0', ab: 'ab', acc: [0, 2], box: '0 0 640 430',
+    pos: [[X[0], 180], [X[1], 180], [X[1], 375], [X[2], 180]],
+    edges: [[0, 1, 'a⊥S', 192, 166], [1, 1, 'aSA aAA', 305, 87], [1, 3, 'bA-', 417, 166], [3, 3, 'bA-', 530, 87], [1, 2, 'bS-', 232, 285], [3, 2, 'bS-', 505, 300]],
+    ex: ['aabb', 'aaabbb', 'aab', 'abb', 'aba', ''] },
+  { id: 'ex1', name: 'תרגיל 1: \u2066aⁿbⁿcᵐ\u2069', lang: 'a^nb^nc^m | n, m > 0', ab: 'abc', acc: [4], box: '0 0 640 430',
+    pos: [[X[0], 180], [X[1], 180], [X[2], 180], [X[1], 375], [X[0], 375]],
+    edges: [[0, 1, 'a⊥S', 192, 166], [1, 1, 'aSA aAA', 305, 87], [1, 2, 'bA-', 417, 166], [2, 2, 'bA-', 530, 87], [1, 3, 'bS-', 232, 285], [2, 3, 'bS-', 505, 300], [3, 4, 'c⊥=', 192, 361], [4, 4, 'c⊥=', 80, 282]],
+    ex: ['aabbc', 'abccc', 'aabb', 'aabc', ''] },
+  { id: 'ex2', name: 'תרגיל 2: \u2066aⁿcᵐbⁿ\u2069', lang: 'a^nc^mb^n | n ≥ 0, m > 0', ab: 'abc', acc: [4, 5], box: '0 0 710 430',
+    pos: [[X[0], 180], [X[1], 180], [X[2], 180], [X[2], 375], [X[1], 375], [X[0], 375]],
+    edges: [[0, 1, 'a⊥S', 192, 166], [1, 1, 'aSA aAA', 305, 87], [1, 2, 'cS= cA=', 417, 166], [2, 2, 'cS= cA=', 530, 87], [2, 3, 'bA-', 602, 275], [3, 3, 'bA-', 634, 330, { loop: 'right' }], [3, 4, 'bS-', 417, 361], [2, 4, 'bS-', 345, 280], [0, 5, 'c⊥=', 143, 275], [5, 5, 'c⊥=', 180, 330, { loop: 'right' }]],
+    ex: ['aaccbb', 'acb', 'ccc', 'aacb', 'ab', ''] },
+  { id: 'ex3', name: 'תרגיל 3: \u2066a²ⁿbⁿ\u2069', lang: 'a^{2n}b^n | n ≥ 0', ab: 'ab', acc: [0, 4], box: '0 75 710 345',
+    pos: [[X[0], 180], [X[1], 180], [X[2], 180], [X[2], 375], [X[1], 375]],
+    edges: [[0, 1, 'a⊥=', 192, 166], [1, 2, 'a⊥S aSA aAA', 417, 157, { o: 9 }], [2, 1, 'aS= aA=', 417, 239, { o: 9 }], [2, 3, 'bA-', 602, 275], [3, 3, 'bA-', 634, 330, { loop: 'right' }], [3, 4, 'bS-', 417, 361], [2, 4, 'bS-', 318, 296]],
+    ex: ['aaaabb', 'aab', 'aaab', 'aabb', ''] },
+  { id: 'ex4', name: 'תרגיל 4: \u2066aⁿb²ⁿ\u2069', lang: 'a^nb^{2n} | n ≥ 0', ab: 'ab', acc: [0, 3], box: '0 55 830 175',
+    pos: [[80, 180], [310, 180], [540, 180], [770, 180]],
+    edges: [[0, 1, 'a⊥SA', 195, 166], [1, 1, 'aAAA', 310, 87], [1, 2, 'bA-', 425, 166], [2, 2, 'bA-', 540, 87], [2, 3, 'bS-', 655, 166]],
+    ex: ['aabbbb', 'abb', 'abbb', 'aab', ''] },
+  { id: 'ex5', name: 'תרגיל 5: \u2066a²ⁿbcⁿ\u2069', lang: 'a^{2n}bc^n | n > 0', ab: 'abc', acc: [5], box: '0 105 660 388',
+    pos: [[X[0], 180], [X[1], 180], [X[2], 180], [X[2], 375], [X[1], 375], [X[0], 375]],
+    edges: [[0, 1, 'a⊥S', 192, 166], [1, 2, 'aS= aA=', 417, 157, { o: 9 }], [2, 1, 'aSA aAA', 417, 239, { o: 9 }], [2, 3, 'bS= bA=', 594, 292], [3, 4, 'cA-', 417, 361], [4, 4, 'cA-', 305, 282], [4, 5, 'cS-', 192, 361], [3, 5, 'cS-', 305, 482, { b: -95 }]],
+    ex: ['aaaabcc', 'aabc', 'aabcc', 'aaabc', 'aab'] },
+  { id: 'ex6', name: 'תרגיל 6: \u2066(ab)ⁿcⁿ⁻¹\u2069', lang: '(ab)^nc^{n−1} | n > 0', ab: 'abc', acc: [2, 6], box: '0 120 840 373',
+    pos: [[80, 180], [295, 180], [510, 180], [715, 180], [715, 375], [510, 375], [295, 375]],
+    edges: [[0, 1, 'a⊥=', 187, 166], [1, 2, 'b⊥=', 402, 166], [2, 3, 'a⊥S', 613, 166], [3, 4, 'bS= bA=', 786, 292, { o: 9 }], [4, 3, 'aSA aAA', 636, 292, { o: 9 }], [4, 5, 'cA-', 613, 361], [5, 5, 'cA-', 500, 282], [5, 6, 'cS-', 402, 361], [4, 6, 'cS-', 505, 482, { b: -95 }]],
+    ex: ['ababc', 'ab', 'abababcc', 'abab', 'abc', ''] }
+];
+
+let M, DELTA;   // האוטומט הנבחר וטבלת המעברים שלו
+function choose(m) {
+  M = m; DELTA = {};
+  m.edges.forEach(([f, to, ts], i) => ts.split(' ').forEach(t => DELTA[f + t[0] + t[1]] = { q: to, op: t.slice(2), e: i }));
+}
 
 // מריצה מילה ומחזירה את כל הצעדים. הצעד האחרון תמיד מכיל את המסקנה.
 function simulate(w) {
-  const steps = [{ q: START, stack: [], pos: -1 }];
-  let q = START, stack = [];
+  const steps = [{ q: 0, stack: [], pos: -1 }];
+  let q = 0, stack = [];
   for (let i = 0; i < w.length; i++) {
-    const top = stack.length ? stack[stack.length - 1] : EMPTY;
-    const key = q + ',' + w[i] + ',' + top, t = DELTA[key];
-    if (!t) {
-      steps.push({ q, stack, pos: i, c: w[i], top, stuck: true, end: true, ok: false });
-      return steps;
-    }
-    stack = t[1] === 'דחוף' ? [...stack, t[2]] : stack.slice(0, -1);
-    q = t[0];
-    steps.push({ q, stack, pos: i, c: w[i], top, key, op: t[1], sym: t[2] });
+    const top = stack.length ? stack[stack.length - 1] : EMPTY, key = q + w[i] + top, t = DELTA[key];
+    if (!t) { steps.push({ q, stack, pos: i, c: w[i], top, stuck: true, end: true, ok: false }); return steps; }
+    const from = q;
+    stack = t.op === '-' ? stack.slice(0, -1) : t.op === '=' ? stack : [...stack, ...t.op];
+    q = t.q;
+    steps.push({ q, from, stack, pos: i, c: w[i], top, key, op: t.op });
   }
-  steps.push({ q, stack, pos: w.length, end: true, ok: ACCEPT.includes(q) });
+  steps.push({ q, stack, pos: w.length, end: true, ok: M.acc.includes(q) });
   return steps;
 }
 
 // ---------- הגרף ----------
-const P = { q0: [80, 180], q1: [305, 180], q3: [530, 180], q2: [305, 375] }, R = 36;
-const loop = ([x, y]) => `M${x - 19} ${y - 32}C${x - 52} ${y - 100} ${x + 52} ${y - 100} ${x + 21} ${y - 35}`;
-const EDGES = [
-  { d: 'M116 180H265', l: [['q0,a,⊥', 192, 166]] },
-  { d: loop(P.q1), l: [['q1,a,S', 305, 62], ['q1,a,A', 305, 87]] },
-  { d: 'M341 180H490', l: [['q1,b,A', 416, 166]] },
-  { d: loop(P.q3), l: [['q3,b,A', 530, 87]] },
-  { d: 'M305 216V335', l: [['q1,b,S', 232, 285]] },
-  { d: 'M503 204L336 348', l: [['q3,b,S', 505, 300]] }
-];
-const label = k => { const [, c, top] = k.split(','), t = DELTA[k]; return `${c}, ${top} / ${t[2]} ${t[1]}`; };
-$('graph').innerHTML =
-  `<defs>${[['m', '--ink', 7], ['mo', '--s', 4]].map(([i, c, s]) => `<marker id="${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${s}" markerHeight="${s}" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(${c});stroke:none"/></marker>`).join('')}</defs>
-  <path d="M24 124L50 150" marker-end="url(#m)"/>` +
-  EDGES.map((e, i) => `<g id="e${i}"><path d="${e.d}" marker-end="url(#m)"/></g>` + e.l.map(([k, x, y]) => `<text data-k="${k}" x="${x}" y="${y}">${label(k)}</text>`).join('')).join('') +
-  Object.entries(P).map(([q, [x, y]]) => `<circle class="st" cx="${x}" cy="${y}" r="${R}"/>${ACCEPT.includes(q) ? `<circle class="in" cx="${x}" cy="${y}" r="${R - 6}"/>` : ''}<text class="q" x="${x}" y="${y + 8}">q<tspan dy="5" font-size="16">${q[1]}</tspan></text>`).join('') +
-  `<circle id="ring" r="${R + 6}"/>`;
+const R = 36;
+const action = (op, top) => op === '=' ? 'לל"ש' : op === '-' ? top + ' שלוף' : op + ' דחוף';
+function curve([f, t, , , , o = {}]) {
+  const [x1, y1] = M.pos[f], [x2, y2] = M.pos[t];
+  if (f === t) {
+    const p = [[-19, -32], [-52, -100], [52, -100], [21, -35]].map(([x, y]) => o.loop === 'right' ? [x1 - y, y1 + x] : [x1 + x, y1 + y]);
+    return `M${p[0]}C${p[1]} ${p[2]} ${p[3]}`;
+  }
+  const d = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / d, (y2 - y1) / d], n = [u[1], -u[0]], off = o.o || 0, b = o.b || 0;
+  const at = ([x, y], v, r) => [x + n[0] * off + v[0] * r, y + n[1] * off + v[1] * r].map(z => +z.toFixed(1));
+  if (!b) { const r = Math.sqrt(R * R - off * off); return `M${at([x1, y1], u, r)}L${at([x2, y2], u, -r - 4)}`; }
+  const c = [(x1 + x2) / 2 - n[0] * b * 1.5, (y1 + y2) / 2 - n[1] * b * 1.5];
+  const dir = ([x, y]) => { const k = Math.hypot(c[0] - x, c[1] - y); return [(c[0] - x) / k, (c[1] - y) / k]; };
+  return `M${at([x1, y1], dir([x1, y1]), R)}Q${c} ${at([x2, y2], dir([x2, y2]), R + 4)}`;
+}
+function drawGraph() {
+  const g = $('graph'), [x, y] = M.pos[0];
+  g.setAttribute('viewBox', M.box);
+  g.innerHTML = `<defs>${[['m', '--ink', 7], ['mo', '--s', 4]].map(([i, c, s]) => `<marker id="${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${s}" markerHeight="${s}" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(${c});stroke:none"/></marker>`).join('')}</defs>
+    <path d="M${x - 56} ${y - 56}L${x - 30} ${y - 30}" marker-end="url(#m)"/>` +
+    M.edges.map((e, i) => `<g id="e${i}"><path d="${curve(e)}" marker-end="url(#m)"/></g>`).join('') +
+    M.edges.map(e => e[2].split(' ').map((t, j, all) => `<text data-k="${e[0] + t[0] + t[1]}" x="${e[3]}" y="${e[4] - (all.length - 1 - j) * 25}">${t[0]}, ${t[1]} / ${action(t.slice(2), t[1])}</text>`).join('')).join('') +
+    M.pos.map(([x, y], q) => `<circle class="st" cx="${x}" cy="${y}" r="${R}"/>${M.acc.includes(q) ? `<circle class="in" cx="${x}" cy="${y}" r="${R - 6}"/>` : ''}<text class="q" x="${x}" y="${y + 8}">q<tspan dy="5" font-size="16">${q}</tspan></text>`).join('') +
+    `<circle id="ring" r="${R + 6}" style="transform:translate(${x}px,${y}px)"/>`;
+}
 
 // ---------- תצוגה ----------
-let word = 'aabb', steps = simulate(word), at = 0, timer = 0;
-const sp = c => `<bdi class="${c}">${c}</bdi>`, qs = q => `<bdi>q<sub>${q[1]}</sub></bdi>`;
+let word = '', steps = [], at = 0, timer = 0;
+const sp = c => `<bdi class="${c}">${c}</bdi>`, qs = q => `<bdi>q<sub>${q}</sub></bdi>`;
 
 function sentence(s) {
   if (!s.end) {
-    if (s.pos < 0) return 'מתחילים ב-' + qs(START) + ' עם מחסנית ריקה';
-    return `קוראים ${sp(s.c)}, ${s.top === EMPTY ? 'המחסנית ריקה' : 'בראש המחסנית ' + sp(s.top)}: ${s.op === 'דחוף' ? 'דוחפים' : 'שולפים'} ${sp(s.sym)}`;
+    if (s.pos < 0) return 'מתחילים ב-' + qs(0) + ' עם מחסנית ריקה';
+    const [p, r] = s.op, act = s.op === '=' ? 'לא משנים את המחסנית' : s.op === '-' ? 'שולפים ' + sp(s.top) : 'דוחפים ' + sp(p) + (r ? ' ואז ' + (r === p ? 'עוד ' : '') + sp(r) : '');
+    return `קוראים ${sp(s.c)}, ${s.top === EMPTY ? 'המחסנית ריקה' : 'בראש המחסנית ' + sp(s.top)}: ${act} ${s.from === s.q ? 'ונשארים ב-' : 'ועוברים ל-'}${qs(s.q)}`;
   }
   const w = word ? `<bdi>${word}</bdi>` : 'המילה הריקה';
   if (s.stuck) return `${w} לא מתקבלת<small>האוטומט נתקע: ב-${qs(s.q)} אין מעבר עבור קלט <bdi>${s.c}</bdi> ${s.top === EMPTY ? 'עם מחסנית ריקה' : `עם <bdi>${s.top}</bdi> בראש המחסנית`}</small>`;
   if (s.ok) return `${w} מתקבלת!<small>המילה נקראה עד הסוף, ו-${qs(s.q)} הוא מצב מקבל</small>`;
-  return `${w} לא מתקבלת<small>המילה נקראה עד הסוף, אבל ${qs(s.q)} אינו מצב מקבל, ובמחסנית נשארו איברים</small>`;
+  return `${w} לא מתקבלת<small>המילה נקראה עד הסוף, אבל ${qs(s.q)} אינו מצב מקבל${s.stack.length ? ', ובמחסנית נשארו איברים' : ''}</small>`;
 }
 
 function drawStack(s, move) {
   const box = $('box'), max = Math.max(1, ...steps.map(x => x.stack.length));
+  const added = move === 'fwd' && s.op && !'-='.includes(s.op) ? s.op.length : 0;
   box.style.setProperty('--h', Math.min(52, Math.floor((box.clientHeight - 14) / max) - 4) + 'px');
-  box.innerHTML = s.stack.map((c, i) => `<div class="${c}${move === 'fwd' && s.op === 'דחוף' && i === s.stack.length - 1 ? ' in' : ''}">${c}</div>`).join('');
-  if (move === 'fwd' && s.op === 'שלוף') {
+  box.innerHTML = s.stack.map((c, i) => { const k = i - (s.stack.length - added); return `<div class="${c}${k >= 0 ? ' in' : ''}"${k > 0 ? ' style="animation-delay:.45s;animation-fill-mode:backwards"' : ''}>${c}</div>`; }).join('');
+  if (move === 'fwd' && s.op === '-' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const e = document.createElement('div');
-    e.className = s.sym + ' out'; e.textContent = s.sym; e.setAttribute('aria-hidden', 'true');
+    e.className = s.top + ' out'; e.textContent = s.top; e.setAttribute('aria-hidden', 'true');
     e.onanimationend = () => e.remove();
     box.append(e);
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) e.remove();
   }
   $('top').innerHTML = s.stack.length ? `ראש המחסנית: <b>${s.stack[s.stack.length - 1]}</b>` : `ריקה <b>${EMPTY}</b>`;
 }
@@ -200,19 +251,19 @@ function draw(move) {
   $('tape').innerHTML = word ? [...word].map((c, i) => `<span class="${c}${i < s.pos ? ' read' : i === s.pos ? (s.stuck ? ' bad' : ' now') : ''}">${c}</span>`).join('') : '<i dir="rtl">המילה הריקה (ε)</i>';
   $('say').innerHTML = `<div>${sentence(s)}</div>`;
   $('say').className = s.end ? (s.ok ? 'yes' : 'no') : '';
-  EDGES.forEach((e, i) => {
-    const on = e.l.some(l => l[0] === s.key), g = $('e' + i);
+  M.edges.forEach((e, i) => {
+    const on = !!s.key && DELTA[s.key].e === i, g = $('e' + i);
     g.classList.toggle('on', on);
     g.firstChild.setAttribute('marker-end', on ? 'url(#mo)' : 'url(#m)');
   });
   document.querySelectorAll('#graph [data-k]').forEach(t => t.classList.toggle('on', t.dataset.k === s.key));
-  const [x, y] = P[s.q];
+  const [x, y] = M.pos[s.q];
   $('ring').style.transform = `translate(${x}px,${y}px)`;
   $('ring').classList.toggle('bad', !!s.end && !s.ok);
   drawStack(s, move);
-  $('rows').innerHTML = `<tr${at === 0 ? ' class="cur"' : ''}><td colspan="3" style="font-weight:400">התחלה</td><td>${qs(START)}</td></tr>` +
+  $('rows').innerHTML = `<tr${at === 0 ? ' class="cur"' : ''}><td colspan="3" style="font-weight:400">התחלה</td><td>${qs(0)}</td></tr>` +
     steps.slice(1, at + 1).filter(r => r.c).map((r, i) => `<tr${i + 1 === at ? ' class="cur"' : ''}><td>${sp(r.c)}</td><td>${sp(r.top)}</td>` +
-      (r.stuck ? '<td colspan="2" class="b">אין מעבר</td>' : `<td class="${r.sym}">${r.op} ${r.sym}</td><td>${qs(r.q)}</td>`) + '</tr>').join('');
+      (r.stuck ? '<td colspan="2" class="b">אין מעבר</td>' : `<td class="${r.op === '=' ? '' : r.op === '-' ? r.top : r.op[0]}">${r.op === '=' ? 'לל"ש' : r.op === '-' ? 'שלוף ' + r.top : 'דחוף ' + r.op}</td><td>${qs(r.q)}</td>`) + '</tr>').join('');
   $('scroll').scrollTop = 1e6;
   $('prev').disabled = $('reset').disabled = at === 0;
   $('next').disabled = at === steps.length - 1;
@@ -230,12 +281,30 @@ function draw0() { $('run').textContent = timer ? 'עצירה' : 'הרצה'; }
 function load(w) {
   stop();
   w = w.trim().toLowerCase();
-  if (/[^ab]/.test(w)) { $('msg').textContent = 'אפשר להקליד רק את האותיות a ו-b'; $('run').disabled = $('next').disabled = true; return false; }
+  if ([...w].some(c => !M.ab.includes(c))) { $('msg').textContent = 'אפשר להקליד רק את האותיות ' + [...M.ab].slice(0, -1).join(', ') + ' ו-' + M.ab.slice(-1); $('run').disabled = $('next').disabled = true; return false; }
   $('msg').textContent = ''; $('run').disabled = false;
   word = w; steps = simulate(w); at = 0; draw(); return true;
 }
 
-$('ex').innerHTML += ['aabb', 'aaabbb', 'aab', 'abb', 'aba', ''].map(w => `<button type="button" data-w="${w}"${w ? '' : ' class="he"'}>${w || 'המילה הריקה'}</button>`).join('');
+// בחירת שפה: תמיד מתחילים כשרואים רק את השפה, והכפתור חושף את האוטומט
+const pretty = s => '{ ' + s.replace(/\^\{([^}]*)\}|\^(.)/g, (_, a, b) => `<sup>${a || b}</sup>`).replace(/^[^|]*/, p => p.replace(/[abc](?![^<]*<\/sup>)/g, c => `<span class="${c}">${c}</span>`)) + ' }';
+function reveal(on) {
+  stop();
+  $('cover').hidden = on; $('lab').hidden = !on; $('lang').style.visibility = on ? '' : 'hidden';
+  if (on) draw();
+}
+function pick(id, on) {
+  choose(PDAS.find(m => m.id === id) || PDAS[0]);
+  $('pda').value = M.id;
+  $('lang').innerHTML = 'L = ' + pretty(M.lang); $('big').innerHTML = 'L = ' + pretty(M.lang);
+  $('ex').innerHTML = M.ex.map(w => `<button type="button" data-w="${w}"${w ? '' : ' class="he"'}>${w || 'המילה הריקה'}</button>`).join('');
+  drawGraph();
+  $('word').value = M.ex[0]; load(M.ex[0]); reveal(!!on);
+}
+$('pda').innerHTML = PDAS.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+$('pda').onchange = e => pick(e.target.value);
+$('show').onclick = () => { reveal(true); $('run').focus({ preventScroll: true }); };
+$('hide').onclick = () => { load(word); reveal(false); };
 $('ex').onclick = e => { const b = e.target.closest('button'); if (b) { $('word').value = b.dataset.w; load(b.dataset.w); } };
 $('word').oninput = e => load(e.target.value);
 $('form').onsubmit = e => {
@@ -249,17 +318,22 @@ $('next').onclick = () => { stop(); next(); draw0(); };
 $('prev').onclick = () => { stop(); if (at) at--; draw(); };
 $('reset').onclick = () => { stop(); at = 0; draw(); };
 addEventListener('keydown', e => {
+  if ($('lab').hidden) { if (e.key === 'PageDown') { e.preventDefault(); $('show').click(); } return; }
   if (/INPUT|SELECT/.test(e.target.tagName) && !/^Page/.test(e.key)) return;
   if (e.key === 'PageDown' || e.key === 'ArrowLeft') { e.preventDefault(); if (!$('next').disabled) $('next').click(); }
   if (e.key === 'PageUp' || e.key === 'ArrowRight') { e.preventDefault(); if (!$('prev').disabled) $('prev').click(); }
 });
-addEventListener('resize', () => draw());
+addEventListener('resize', () => { if (!$('lab').hidden) draw(); });
+addEventListener('hashchange', () => pick(location.hash.slice(1)));
 
-const boot = d => { if (d && typeof d.w === 'string' && /^[ab]*$/.test(d.w)) { $('word').value = d.w; load(d.w); at = Math.min(d.at | 0, steps.length - 1); } draw(); };
+const boot = d => {
+  pick(d?.m || location.hash.slice(1), d?.on);
+  if (d && typeof d.w === 'string' && [...d.w].every(c => M.ab.includes(c))) { $('word').value = d.w; load(d.w); at = Math.min(d.at | 0, steps.length - 1); if (d.on) draw(); }
+};
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ w: word, at }));
+hot?.snapshot?.(() => ({ m: M.id, on: !$('lab').hidden, w: word, at }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-window.__sim = simulate;
+window.__sim = (id, ws) => { const m = M, d = DELTA; choose(PDAS.find(x => x.id === id)); const r = ws.map(w => simulate(w).pop().ok); M = m; DELTA = d; return r; };
 }
 </script>
 </body>
