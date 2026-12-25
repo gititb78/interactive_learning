@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>יאיר בבורסה</title>
+<meta name="claude:search" content="לומדה אינטראקטיבית בעברית שמלמדת ילד בשם יאיר מה זו בורסה, מנייה, אחוזים, מדד, גרפים, סיכון ופיזור. עוברים 11 תחנות, עונים על שאלות, צוברים נקודות, תארים ותגים, משקיעים 1,000 שקלים בסימולציה של שוק מומצא ומסיימים במבחן ותעודה. עיצוב כהה בסגנון אפליקציית השקעות.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06302a;--deep:#04231f;--ink:#f2f8ec;--soft:#0d433a;--line:#3d7a6d;--mut:#b5d0c6;--acc:#d9f26b;--red:#ff8a72;--up:#8fe8b0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(27px,4vw,36px)}h3{font-size:20px}
+p{margin:0 0 .8em;max-width:62ch}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 20px;border:1px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer;font-weight:500}button:hover:not(:disabled){border-color:var(--acc)}button.sel{background:var(--ink);color:var(--deep)}
+button.go{background:var(--acc);color:var(--deep);border-color:var(--acc);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.wrap{width:min(1080px,100%);margin:auto;padding-inline:max(16px,3vw)}
+.up{color:var(--up);font-weight:700}.down{color:var(--red);font-weight:700}bdi{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hud{position:sticky;top:0;z-index:5;background:var(--deep)}
+#hud .wrap{display:flex;align-items:center;gap:4px 18px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+#hud b{font-weight:800;font-size:19px;color:var(--acc)}
+#hud button{margin-inline-start:auto;padding:4px 16px;min-height:44px}
+#bar{flex:1 1 110px;max-width:220px;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}#bar i{display:block;height:100%;background:var(--acc)}
+</style>
+<div id="hud"><div class="wrap"><span>יאיר, <b id="hTitle">מתחיל</b></span><span><b id="hPts">0</b> נקודות</span><div id="bar" role="img" aria-label="התקדמות לתואר הבא"><i style="width:0"></i></div><button id="toMap">למפה</button></div></div>
+
+<main id="map">
+<style>
+.hero{background:var(--deep);overflow:hidden}
+.hero .wrap{padding-top:clamp(28px,5vw,56px)}
+.hero p{font-size:19px;max-width:48ch;margin:12px 0 18px;color:var(--mut)}
+.hero svg{display:block;width:100%;height:clamp(230px,36vw,400px)}
+.hero text{font:700 17px Heebo,Arial;text-anchor:middle}
+</style>
+<section class="hero"><div class="wrap"><h1>יאיר בבורסה</h1><p>היי יאיר! המסלול שלך נראה כמו גרף אמיתי: עולה, נופל, וממשיך. 11 תחנות, תגים ותארים בדרך, ותיק של 1,000 ₪ לנהל.</p><button class="go" id="start">מתחילים</button></div>
+<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="גרף עולה עם ירידה חדה באמצע, ועליו 11 התחנות">
+<path d="M0 100H1200M0 200H1200M0 300H1200" stroke="#0d433a" stroke-width="2"/>
+<path d="M0 372 L70 350 150 318 205 330 260 288 310 298 365 246 420 258 470 206 520 218 580 160 612 176 650 300 690 286 730 322 790 262 830 274 890 206 945 220 1000 150 1050 164 1120 92 1200 60V400H0Z" fill="#0d433a"/>
+<path d="M0 372 L70 350 150 318 205 330 260 288 310 298 365 246 420 258 470 206 520 218 580 160 612 176 650 300 690 286 730 322 790 262 830 274 890 206 945 220 1000 150 1050 164 1120 92 1200 60" fill="none" stroke="#d9f26b" stroke-width="5" stroke-linejoin="round"/>
+<path d="M580 160 612 176 650 300" fill="none" stroke="#ff8a72" stroke-width="6" stroke-linejoin="round"/>
+<g id="nodes"></g>
+</svg></section>
+<style>
+#mapBody{padding-block:36px 56px}
+#stations{list-style:none;margin:22px 0 40px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+#stations button{width:100%;height:100%;text-align:start;display:grid;grid-template-columns:52px 1fr;gap:4px 14px;padding:14px;align-content:start}
+#stations .n{grid-row:span 2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--acc);font-weight:800;font-size:20px}
+#stations .done .n{background:var(--acc);color:var(--deep)}
+#stations small{font-size:15px;font-weight:400;line-height:1.45;color:var(--mut)}#stations small b{color:var(--acc)}
+#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 12px;margin:18px 0 40px}
+#badges div{text-align:center;font-size:15px;line-height:1.3}.medal{width:76px;height:76px;display:block;margin:0 auto 8px}
+#badges .off{color:var(--mut)}#badges .off svg{filter:grayscale(1);opacity:.35}
+#ranks{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 34px;list-style:none}#ranks li{border:1px solid var(--line);border-radius:99px;padding:3px 14px}#ranks .now{background:var(--acc);color:var(--deep);border-color:var(--acc);font-weight:700}
+</style>
+<section class="wrap" id="mapBody"><h2>מפת התחנות</h2><ol id="stations"></ol><h2>התגים שלך</h2><div id="badges"></div><h2>התארים</h2><ul id="ranks"></ul>
+<div id="resetBox"><button id="cert" hidden>לתעודה שלי</button> <button id="reset">להתחיל הכול מחדש</button> <span id="sure" hidden>למחוק את כל הנקודות? <button id="yes">כן, למחוק</button> <button id="no">לא</button></span></div></section>
+</main>
+
+<main id="play" hidden>
+<style>
+#play,#sim{padding-block:28px 60px}
+#stName{color:var(--mut)}
+#dots{display:flex;gap:5px;margin:12px 0 28px}#dots i{flex:1;height:6px;border-radius:9px;background:var(--soft)}#dots i.on{background:var(--acc)}
+#step{min-height:320px}#step h2{margin-bottom:14px}#step ul{padding-inline-start:22px;margin:0 0 1em}#step li{margin-bottom:6px;max-width:62ch}
+.tool{background:var(--deep);border-radius:16px;padding:20px;margin:18px 0}.tool h3{margin-bottom:8px}
+.out{font-size:19px;font-weight:500;margin:10px 0 0;max-width:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:290px;margin:auto;width:100%}.grid i{aspect-ratio:1;border-radius:4px;background:var(--soft)}.grid i.on{background:var(--acc)}
+.opts{display:grid;gap:10px;max-width:680px;margin:18px 0}.opts button{text-align:start}.opts button:disabled{opacity:.7}
+.opts .ok:disabled{background:var(--acc);color:var(--deep);border-color:var(--acc);opacity:1;font-weight:700}.opts .bad{border-color:var(--red);border-style:dashed}
+.num{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.num input{width:150px;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--deep);font-size:20px}
+.fb{padding:14px 18px;max-width:680px;background:var(--soft);border-radius:12px}.fb.good{background:var(--ink);color:var(--deep)}.fb b{display:block}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.chart{display:block;width:100%;height:210px;direction:ltr}.chart text{font:14px Heebo,Arial;fill:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:14px;height:210px}.bars div{flex:1;background:var(--acc);border-radius:8px 8px 0 0;text-align:center;color:var(--deep);font-weight:800;padding-top:4px;min-height:32px}
+.lab{display:flex;gap:14px;font-size:15px;text-align:center}.lab span{flex:1}
+.people{display:flex;flex-wrap:wrap;gap:5px;min-height:36px}.people i{width:16px;height:16px;border-radius:50%;background:var(--up)}.people.s i{background:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.row{display:grid;grid-template-columns:112px 1fr 66px;gap:10px;align-items:center;font-size:15px;min-height:28px}.row.me{font-weight:700}.row div{position:relative;height:14px;background:var(--soft);border-radius:4px;direction:ltr}.row div::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}.row i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--up)}.row i.d{background:var(--red)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:16px 0 20px}.flow span{background:var(--soft);border-radius:12px;padding:14px;border-top:3px solid var(--acc)}
+table{border-collapse:collapse;width:100%;max-width:680px;margin:14px 0}th,td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}thead th{color:var(--mut);font-weight:500}
+.cert{background:var(--ink);color:var(--deep);border-radius:18px;padding:clamp(24px,5vw,48px);text-align:center;margin:18px 0}.cert p{margin-inline:auto}.cert .medal{width:110px;height:110px}.cert .who{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1.1}
+@media(max-width:600px){table{font-size:14px}.row{grid-template-columns:84px 1fr 58px;font-size:14px}}
+</style>
+<div class="wrap"><span id="stName"></span><div id="dots"></div><div id="step"></div><div class="nav"><button id="prev">הקודם</button><button id="next" class="go">הבא</button></div></div>
+</main>
+
+<main id="sim" hidden>
+<style>
+#total{font-size:clamp(42px,8vw,64px)}
+.assets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:18px 0}
+.asset{background:var(--deep);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.asset p{font-size:15px;line-height:1.45;margin:0;flex:1;color:var(--mut)}.asset p b{color:var(--ink)}
+.asset .btns{margin:6px 0 0;gap:8px}.asset .btns button{padding:4px 8px;flex:1 0 auto;white-space:nowrap;font-size:16px}
+#news{font-size:18px;padding:14px 18px;background:var(--ink);color:var(--deep);border-radius:12px;margin:14px 0;font-weight:500}#news.crash{background:var(--red);font-weight:700}
+.key{font-size:15px}.key i{display:inline-block;width:22px;height:5px;vertical-align:middle;margin-inline:0 6px}
+</style>
+<div class="wrap"><h2>הסימולטור: 1,000 ₪ שלך</h2><div id="simBody"></div></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), nf=x=>Math.round(x).toLocaleString('en-US');
+const sh=x=>`<bdi dir="rtl">${nf(x)} ₪</bdi>`;
+const pc=(x,plain)=>{const v=Math.round(x*10)/10;return `<bdi dir="ltr"${plain?'':` class="${v<0?'down':'up'}"`}>${v>0&&!plain?'+':v<0?'−':''}${Math.abs(v)}%</bdi>`};
+const KEY='yair-borsa-1';
+let S={ans:{},done:{},steps:{},simPts:0,sim:null,view:'map'};
+
+/* ---------- תגים ---------- */
+const BADGE={s1:['שותף בחברה','M30 14A16 16 0 1 0 46 30H30ZM35 9A16 16 0 0 1 51 25H35Z'],s2:['מבין מחירים','M12 40 24 28 32 35 48 17M38 17H48V27'],s3:['מאסטר אחוזים','M44 16 16 44M21 16a5 5 0 1 0 .1 0M39 34a5 5 0 1 0 .1 0'],s4:['איש המדדים','M13 45V33H20V45ZM26.500 45V23H33.500V45ZM40 45V14H47V45Z'],s5:['בלש הגרפים','M26 13a13 13 0 1 0 .1 0M36 36 47 47M19 28 24 23 28 27 33 21'],s6:['בודק לעומק','M17 13H43V48H17ZM23 23 26 26 31 20M23 36 26 39 31 33M35 24H38M35 37H38'],s7:['לא נבהל מנפילות','M12 17 23 25 28 22 36 42 48 34'],s8:['חכם בסיכונים','M30 11 47 17V30C47 40 39 46 30 50 21 46 13 40 13 30V17ZM22 30 28 36 39 24'],s9:['בונה תוכנית','M13 47H22V38H31V29H40V20H49'],calm:['קור רוח','M12 30H21L26 20 33 40 38 30H48'],mix:['תיק מפוזר','M14 14H27V27H14ZM33 14H46V27H33ZM14 33H27V46H14ZM33 33H46V46H33Z'],s11:['אלוף המבחן','M20 12H40V25C40 33 36 37 30 37 24 37 20 33 20 25ZM30 37V46M21 47H39M20 17H12C12 25 15 28 20 28M40 17H48C48 25 45 28 40 28']};
+const medal=k=>`<svg class="medal" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#d9f26b"/><circle cx="30" cy="30" r="25" fill="#04231f"/><path d="${BADGE[k][1]}" transform="translate(6.600 6.600) scale(.78)" fill="none" stroke="#d9f26b" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const RANK=[[0,'מתחיל'],[80,'חוקר שוק'],[180,'אנליסט צעיר'],[320,'קורא גרפים'],[500,'בונה תיקים'],[750,'מנהל תיק'],[1000,'אלוף השוק']];
+
+/* ---------- כלי עזר ---------- */
+const chart=(series,o={})=>{const W=innerWidth<600?350:640,H=210,all=series.flatMap(s=>s.d),n=o.n||Math.max(2,...series.map(s=>s.d.length));
+ let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.12||hi*.1;lo=o.lo??lo-pad;hi=o.hi??hi+pad;
+ const X=i=>58+i*(W-76)/(n-1),Y=v=>12+(hi-v)*(H-40)/(hi-lo);
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label||'גרף'}">`+(o.hi?[lo,hi]:[lo+pad,hi-pad]).map(v=>`<path d="M58 ${Y(v)}H${W-18}" stroke="var(--ink)" opacity=".2"/><text x="50" y="${Y(v)+5}" text-anchor="end">${nf(v)}</text>`).join('')
+ +series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||5}" ${s.dash?'stroke-dasharray="7 6"':''} points="${s.d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`).join('')
+ +(o.mark!=null?`<path d="M${X(o.mark)} 8V${H-28}" stroke="var(--ink)" stroke-width="2"/><circle cx="${X(o.mark)}" cy="${Y(series[0].d[o.mark])}" r="8" fill="var(--ink)"/>`:'')+`<text x="58" y="${H-4}">${o.a?'\u200f'+o.a:''}</text><text x="${W-18}" y="${H-4}" text-anchor="end">${o.b?'\u200f'+o.b:''}</text></svg>`};
+const grid='<div class="grid">'+'<i></i>'.repeat(100)+'</div>';
+const fill=(el,n)=>el.querySelectorAll('.grid i').forEach((c,i)=>c.classList.toggle('on',i<n));
+
+const rn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random()),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const row=(n,x,me)=>{const w=Math.min(50,Math.abs(x)/2);return`<div class="row ${me?'me':''}"><span>${n}</span><div><i class="${x<0?'d':''}" style="width:${w}%;left:${x<0?50-w:50}%"></i></div>${pc(x)}</div>`};
+const dots=r=>{const W=innerWidth<600?350:640,X=v=>14+(Math.max(-100,Math.min(110,v))+100)/210*(W-28),c={};return`<svg class="chart" viewBox="0 0 ${W} 210" role="img" aria-label="פיזור התוצאות האפשריות"><path d="M${X(0)} 6V180" stroke="var(--mut)" stroke-dasharray="4 5"/>`+r.map(v=>{const b=Math.round(X(v)/9),k=c[b]=(c[b]||0)+1;return`<circle cx="${b*9}" cy="${178-Math.min(k,24)*7}" r="3.500" fill="${v<0?'var(--red)':'var(--up)'}"/>`}).join('')+`<text x="${X(0)}" y="204" text-anchor="middle">0%</text><text x="10" y="204">−100%</text><text x="${W-10}" y="204" text-anchor="end">+100%</text></svg>`};
+const IX=[100,108,115,111,124,137,149,118,109,126,143,158,171,165,182,201,224,187,213,239,262],SX=[100,140,95,180,260,150,120,210,310,190,90,130,70,110,160,85,60,95,75,50,64];
+const COMP=`<table><thead><tr><th scope="col">חברה</th><th scope="col">רווח שנה 1</th><th scope="col">שנה 2</th><th scope="col">שנה 3</th><th scope="col">חובות</th></tr></thead><tbody><tr><th scope="row">מים זכים</th><td>90</td><td>95</td><td>100</td><td>נמוכים</td></tr><tr><th scope="row">נעלי בזק</th><td>20</td><td>240</td><td>30</td><td>בינוניים</td></tr><tr><th scope="row">רחפן פלוס</th><td><bdi dir="ltr">−80</bdi></td><td><bdi dir="ltr">−60</bdi></td><td><bdi dir="ltr">−70</bdi></td><td>גבוהים</td></tr></tbody></table>`;
+
+/* ---------- תוכן התחנות ---------- */
+const ST=[
+{id:'s1',name:'מה זו בכלל מנייה?',d:'חברה, בעלים, ואיך קונים חתיכה קטנה ממנה',steps:[
+ {t:'פיצרייה שרוצה לגדול',h:`<p>יאיר, דמיין שלנועה יש פיצרייה מצליחה. היא רוצה לפתוח עוד סניף, ובשביל זה חסר לה הרבה כסף.</p><p>יש לה רעיון: היא תחלק את הפיצרייה ל-100 חלקים שווים, ותמכור חלק מהם. מי שקונה חלק נותן לה כסף, ובתמורה הוא הופך ל<b>שותף</b>.</p><p>כל חלק כזה נקרא <b>מנייה</b>.</p>`},
+ {t:'תקנה חלק בפיצרייה',h:`<p>הפיצרייה שווה 10,000 ₪ ומחולקת ל-100 מניות. תזיז ותראה מה קורה.</p><div class="tool two"><div>${grid}</div><div><label for="r1">כמה מניות אתה קונה?</label><input type="range" id="r1" min="0" max="100" value="5"><p class="out" id="o1"></p></div></div>`,w(){const f=()=>{const n=+$('r1').value;fill($('step'),n);$('o1').innerHTML=`${n} מניות עולות ${sh(n*100)}.<br>אתה הבעלים של ${pc(n,1)} מהפיצרייה.<br>אם היא מחלקת לבעלים 2,000 ₪ מהרווח, אתה מקבל ${sh(n*20)}.`};$('r1').oninput=f;f()}},
+ {q:'קנית מנייה אחת של הפיצרייה. מה זה אומר?',o:['הלווית לנועה כסף והיא חייבת להחזיר לך','אתה בעלים של חלק קטן מהפיצרייה','מגיעה לך פיצה חינם כל שבוע','אתה עכשיו המנהל של הפיצרייה'],c:1,k:'תחשוב: נועה חילקה את הפיצרייה עצמה לחלקים. מה קיבלת ביד?',e:'מנייה היא חלק מהבעלות על חברה. זו לא הלוואה, ונועה לא חייבת להחזיר לך את הכסף.'},
+ {t:'איך מרוויחים ממנייה?',h:`<p>יש שתי דרכים:</p><ul><li><b>המחיר עולה.</b> קנית מנייה ב-100 ₪, ואחרי שנה מישהו מוכן לקנות אותה ממך ב-130 ₪. אם תמכור, הרווחת 30 ₪.</li><li><b>החברה מחלקת רווחים.</b> לפעמים חברה נותנת לבעלי המניות חלק מהרווח. קוראים לזה <b>דיבידנד</b>. לא כל חברה עושה את זה.</li></ul><p>ויש גם צד שני: אם הפיצרייה מסתבכת, המנייה יכולה לרדת. קנית ב-100 ₪, ועכשיו מוכנים לשלם עליה רק 60 ₪.</p>`},
+ {q:'קנית מנייה ב-50 ₪ ומכרת אותה ב-65 ₪. כמה הרווחת? (בשקלים)',n:15,k:'כמה קיבלת במכירה, פחות כמה ששילמת?',e:'65 פחות 50 הם 15 ₪.'},
+ {q:'קנית ב-100 ₪, והמחיר ירד ל-60 ₪. עדיין לא מכרת. מה נכון?',o:['המנייה נעלמה ואין לך כלום','נועה תחזיר לך את ההפרש','המנייה שלך שווה עכשיו פחות, והיא עדיין שלך','המחיר חייב לחזור ל-100 ₪'],c:2,k:'המחיר השתנה. האם מספר המניות שלך השתנה?',e:'עדיין יש לך אותה מנייה, רק שכרגע היא שווה 60 ₪. היא יכולה לעלות או לרדת עוד. אף אחד לא מבטיח שהיא תחזור ל-100 ₪.'},
+ {q:'לחברה יש 100 מניות, וקנית 20 מהן. היא מחלקת לבעלים 1,000 ₪. כמה תקבל? (בשקלים)',n:200,k:'קודם תחשב כמה מגיע לכל מנייה אחת.',e:'1,000 לחלק ל-100 מניות הם 10 ₪ למנייה. 20 מניות כפול 10 הם 200 ₪.'}
+]},
+{id:'s2',name:'הבורסה ומחיר המנייה',d:'מי קובע כמה מנייה שווה, ולמה המחיר זז כל הזמן',steps:[
+ {t:'שוק, אבל של מניות',h:`<p>נגיד שאתה רוצה למכור את המנייה שלך. איפה תמצא מישהו שרוצה לקנות?</p><p>בשביל זה יש <b>בורסה</b>: מקום מסודר שבו נפגשים קונים ומוכרים של מניות. פעם אנשים צעקו שם באולם גדול. היום הכול קורה במחשבים.</p><p>בדרך כלל אתה לא קונה את המנייה מהחברה, אלא מאדם אחר שהחליט למכור.</p>`},
+ {t:'מי מזיז את המחיר?',h:`<p>אף אחד לא יושב וקובע מחיר. הקונים והמוכרים מזיזים אותו. תשנה את הכמויות ותריץ ימי מסחר.</p><div class="tool"><div class="two"><div><label for="rb">קונים</label><input type="range" id="rb" min="1" max="20" value="14"><div class="people" id="pb"></div></div><div><label for="rs">מוכרים</label><input type="range" id="rs" min="1" max="20" value="6"><div class="people s" id="ps"></div></div></div><div class="btns"><button class="go" id="day">להריץ יום מסחר</button><button id="day0">מהתחלה</button></div><p class="out" id="o2"></p><div id="c2"></div></div>`,w(){let d=[100];const f=m=>{const b=+$('rb').value,s=+$('rs').value;$('pb').innerHTML='<i></i>'.repeat(b);$('ps').innerHTML='<i></i>'.repeat(s);$('o2').innerHTML=m||'המנייה עולה עכשיו '+sh(d.at(-1))+'. מה לדעתך יקרה?';$('c2').innerHTML=chart([{d:d.length>1?d:[100,100],c:'var(--red)'}],{a:'יום ראשון',b:'היום',n:Math.max(6,d.length),label:'מחיר המנייה לאורך ימי המסחר'})};
+ $('rb').oninput=$('rs').oninput=()=>f();$('day0').onclick=()=>{d=[100];f()};$('day').onclick=()=>{const b=+$('rb').value,s=+$('rs').value,c=(b-s)/(b+s)*12,o=d.at(-1);d.push(Math.max(1,o*(1+c/100)));f(`${b>s?'יותר קונים ממוכרים, אז המחיר עלה':b<s?'יותר מוכרים מקונים, אז המחיר ירד':'שוויון, אז המחיר נשאר'}: ${sh(o)} ← ${sh(d.at(-1))}`)};f()}},
+ {q:'חברת משחקים הודיעה על משחק חדש, והמון אנשים רוצים פתאום לקנות את המנייה. כמעט אף אחד לא רוצה למכור. מה כנראה יקרה למחיר?',o:['יעלה','יירד','לא יזוז, כי החברה קובעת אותו','הבורסה תעצור אותו'],c:0,k:'תיזכר מה קרה בכלי כשהיו הרבה קונים ומעט מוכרים.',e:'כשהרבה רוצים לקנות ומעט רוצים למכור, הקונים מוכנים לשלם יותר, והמחיר עולה.'},
+ {t:'למה אנשים קונים או מוכרים?',h:`<p>כי הם מנסים לנחש את <b>העתיד</b> של החברה:</p><ul><li>"היא תרוויח יותר בשנה הבאה" ← רוצים לקנות.</li><li>"נראה לי שיהיה לה קשה" ← רוצים למכור.</li></ul><p>כלומר, המחיר לא מראה רק מה קורה היום. הוא מראה מה אנשים <b>מצפים</b> שיקרה. וציפיות יכולות להשתנות ברגע, גם בלי אזהרה. נחזור לזה בתחנה 7.</p>`},
+ {q:'חברה הרוויחה השנה יפה, אבל המנייה שלה ירדה. איך זה ייתכן?',o:['זו חייבת להיות טעות של המחשב','מנייה יורדת רק כשהחברה מפסידה','המשקיעים ציפו שהיא תרוויח עוד יותר והתאכזבו','החברה החליטה להוריד את המחיר'],c:2,k:'המחיר מראה גם מה אנשים ציפו שיקרה.',e:'אם כולם ציפו לרווח ענק וקיבלו רק רווח יפה, חלק מהם מתאכזבים ומוכרים. אז המחיר יורד למרות שהחברה מרוויחה.'},
+ {t:'מנייה יקרה = חברה גדולה?',h:`<p>לא בהכרח! כדי לדעת כמה שווה <b>כל החברה</b> כופלים:</p><p class="out">מחיר מנייה אחת × מספר המניות = שווי החברה</p><div class="tool two"><div><h3>חברת "גלידוש"</h3><p>מנייה עולה 500 ₪<br>יש 1,000 מניות<br><b>השווי: 500,000 ₪</b></p></div><div><h3>חברת "גלגלון"</h3><p>מנייה עולה 20 ₪<br>יש 100,000 מניות<br><b>השווי: 2,000,000 ₪</b></p></div></div><p>המנייה של גלגלון זולה בהרבה, אבל החברה שווה פי 4. לכן מחיר של מנייה לבד לא אומר אם היא "יקרה" או "זולה".</p>`},
+ {q:'מנייה עולה 30 ₪, ולחברה יש 2,000 מניות. כמה שווה כל החברה? (בשקלים)',n:60000,k:'מחיר מנייה אחת כפול מספר המניות.',e:'30 כפול 2,000 הם 60,000 ₪.'},
+ {q:'חבר אומר לך: "המנייה הזאת עולה רק 2 ₪, היא ממש מציאה!" מה תענה לו?',o:['צודק, מנייה זולה תמיד עולה','המחיר לבד לא מספיק. צריך לבדוק כמה מניות יש ואיך החברה','עדיף מנייה של 500 ₪, היא בטוחה יותר','מניות של 2 ₪ תמיד מפסידות'],c:1,k:'תחשוב על גלידוש וגלגלון.',e:'מחיר נמוך של מנייה לא אומר שהיא מציאה, ומחיר גבוה לא אומר שהיא טובה. בודקים את החברה עצמה.'}
+]},
+{id:'s3',name:'אחוזים בלי כאב ראש',d:'השפה שבה מדברים בבורסה, מתחילים מבדיקה קצרה',steps:[
+ {t:'קודם בודקים איפה אתה',h:`<p>יאיר, בבורסה כמעט הכול נמדד באחוזים. לפני שמתחילים, 4 שאלות קצרות. הן <b>לא על נקודות</b>. לפי התשובות הלומדה תחליט אם להתחיל מההתחלה או לקפוץ קדימה.</p>`},
+ {dg:1,q:'כמה זה 50% מתוך 80?',n:40,e:'50% זה חצי, וחצי מ-80 הוא 40.'},
+ {dg:1,q:'כמה זה 10% מתוך 200?',n:20,e:'10% זה עשירית, ועשירית מ-200 היא 20.'},
+ {dg:1,q:'כמה זה 25% מתוך 400?',n:100,e:'25% זה רבע, ורבע מ-400 הוא 100.'},
+ {dg:1,q:'חולצה עלתה 100 ₪ והתייקרה ב-20%. כמה היא עולה עכשיו?',n:120,e:'20% מ-100 הם 20, אז המחיר החדש הוא 120 ₪.'},
+ {t:'התוצאה שלך',h:'',w(){const k=dgOk();$('step').insertAdjacentHTML('beforeend',`<p class="out">ענית נכון על ${k} מתוך 4.</p><p>${k>=3?'אתה כבר מכיר אחוזים, אז מדלגים על הבסיס וישר לדבר האמיתי: עליות וירידות.':'מעולה, עכשיו יודעים מאיפה להתחיל. נבנה את זה ביחד מהבסיס, וזה פשוט יותר ממה שנדמה.'}</p>`)}},
+ {if:()=>dgOk()<3,t:'אחוז אחד = משבצת אחת מתוך 100',h:`<p>המילה "אחוז" אומרת "מתוך מאה". תזיז ותראה.</p><div class="tool two"><div>${grid}</div><div><label for="r3">כמה אחוזים?</label><input type="range" id="r3" min="0" max="100" value="25"><label for="a3">מתוך איזה סכום?</label><input type="range" id="a3" min="100" max="1000" step="100" value="200"><p class="out" id="o3"></p></div></div><p>הטריק: מחלקים את הסכום ל-100 כדי למצוא אחוז אחד, ואז כופלים.</p>`,w(){const f=()=>{const p=+$('r3').value,a=+$('a3').value;fill($('step'),p);$('o3').innerHTML=`1% מ-${sh(a)} הוא ${sh(a/100)}<br>${pc(p,1)} מ-${sh(a)} הם ${sh(a*p/100)}`};$('r3').oninput=$('a3').oninput=f;f()}},
+ {if:()=>dgOk()<3,q:'כמה זה 30% מתוך 200?',n:60,k:'אחוז אחד מ-200 הוא 2. ועכשיו 30 כאלה.',e:'200 לחלק ל-100 הם 2. 2 כפול 30 הם 60.'},
+ {if:()=>dgOk()<3,q:'כמה זה 5% מתוך 1,000?',n:50,k:'כמה הוא אחוז אחד מ-1,000?',e:'אחוז אחד הוא 10, וחמישה אחוזים הם 50.'},
+ {t:'למה לא מדברים פשוט בשקלים?',h:`<p>שני חברים מספרים לך:</p><ul><li>דני: "המנייה שלי עלתה ב-10 ₪!" (היא עלתה מ-20 ל-30)</li><li>רוני: "גם שלי עלתה ב-10 ₪!" (היא עלתה מ-1,000 ל-1,010)</li></ul><p>אצל דני זו עלייה של ${pc(50)}, ואצל רוני רק ${pc(1)}. אותם 10 ₪, הבדל ענק. לכן בבורסה משווים באחוזים.</p><p class="out">השינוי ÷ המחיר ההתחלתי × 100 = השינוי באחוזים</p>`},
+ {q:'מנייה עלתה מ-40 ₪ ל-50 ₪. בכמה אחוזים היא עלתה?',n:25,k:'השינוי הוא 10 ₪. כמה זה מתוך 40, המחיר ההתחלתי?',e:'10 לחלק ל-40, כפול 100, הם 25%.'},
+ {q:'השקעת 1,000 ₪ והם ירדו ב-15%. כמה יש לך עכשיו? (בשקלים)',n:850,k:'קודם תמצא כמה הם 15% מ-1,000, ואז תחסיר.',e:'15% מ-1,000 הם 150. אחרי הירידה נשארו 850 ₪.'},
+ {t:'המלכודת של האחוזים',h:`<p>מנייה של 100 ₪ ירדה ב-50%, ואז עלתה ב-50%. חזרנו להתחלה? קודם תנחש, ואז תלחץ.</p><div class="tool"><div class="btns"><button class="go" id="trap">לגלות</button></div><div id="tOut" hidden><div class="two"><div><label for="x1">שינוי ראשון</label><input type="range" id="x1" min="-90" max="100" step="10" value="-50"></div><div><label for="x2">שינוי שני</label><input type="range" id="x2" min="-90" max="100" step="10" value="50"></div></div><div class="bars" id="b3"></div><div class="lab"><span>התחלה</span><span id="l1"></span><span id="l2"></span></div><p class="out">ה-50% השניים מחושבים מתוך 50 ₪ ולא מתוך 100 ₪, ולכן מגיעים רק ל-75 ₪. תזיז ותנסה למצוא איזו עלייה מחזירה ל-100.</p></div></div>`,w(){const f=()=>{const a=+$('x1').value,b=+$('x2').value,v=[100,100*(1+a/100),100*(1+a/100)*(1+b/100)],m=Math.max(...v);$('b3').innerHTML=v.map(x=>`<div style="height:${x/m*100}%">${nf(x)}</div>`).join('');$('l1').innerHTML=pc(a);$('l2').innerHTML=pc(b)};$('trap').onclick=()=>{$('tOut').hidden=false;$('trap').hidden=true;f()};$('x1').oninput=$('x2').oninput=f}},
+ {q:'מנייה ירדה מ-100 ₪ ל-50 ₪. בכמה אחוזים היא צריכה לעלות כדי לחזור ל-100 ₪?',n:100,k:'היא צריכה לעלות 50 ₪. כמה זה מתוך המחיר שלה עכשיו?',e:'מ-50 ל-100 זו עלייה של 50 ₪ מתוך 50 ₪, כלומר 100%. לכן אחרי ירידה גדולה קשה יותר לחזור.'}
+]},
+{id:'s4',name:'מה זה מדד?',d:'סל של הרבה חברות יחד, ולמה הוא רגוע יותר ממנייה אחת',steps:[
+ {t:'הבעיה עם מנייה אחת',h:`<p>יאיר, נגיד ששמת את כל הכסף על חברה אחת. אם היא מצליחה, מעולה. אבל אם המנהל טועה, או שמתחרה מנצח אותה, כל הכסף שלך נפגע.</p><p>אז אנשים חשבו על רעיון: במקום לנחש איזו חברה תנצח, קונים <b>חתיכה קטנה מהרבה חברות יחד</b>.</p><p>רשימה כזו של חברות, עם מספר אחד שמראה איך כולן זזות ביחד, נקראת <b>מדד</b>.</p>`},
+ {t:'חברה אחת מול סל שלם',h:`<p>לפניך 10 חברות מומצאות. תבחר אחת, ואז תריץ כמה שנים. מי קופץ יותר: החברה שלך או המדד?</p><div class="tool"><div class="btns" id="pk"></div><div class="btns"><button class="go" id="yr">להריץ שנה</button></div><div id="yb"></div><p class="out" id="yo" aria-live="polite"></p></div><p>בסל הזה לכל חברה יש משקל שווה. בהרבה מדדים אמיתיים, חברות גדולות משפיעות יותר.</p>`,w(){let c=0,r=null,H=[];const f=()=>{$('pk').innerHTML=[...Array(10)].map((_,i)=>`<button data-c="${i}" class="${i===c?'sel':''}" aria-pressed="${i===c}" aria-label="חברה ${i+1}">${i+1}</button>`).join('');$('pk').querySelectorAll('button').forEach(b=>b.onclick=()=>{c=+b.dataset.c;H=[];r=null;f()});
+  $('yb').innerHTML=r?r.map((x,i)=>row(i===c?`חברה ${i+1} (שלך)`:`חברה ${i+1}`,x,i===c)).join('')+row('המדד',avg(r),true):'';
+  if(H.length){const a=H.map(x=>x[0]),b=H.map(x=>x[1]);$('yo').innerHTML=`עברו ${H.length} שנים. החברה שלך זזה בין ${pc(Math.min(...a))} ל־${pc(Math.max(...a))}, והמדד בין ${pc(Math.min(...b))} ל־${pc(Math.max(...b))}.`}else $('yo').textContent='בחרת בחברה '+(c+1)+'.'};
+  $('yr').onclick=()=>{const m=6+rn()*9;r=[...Array(10)].map(()=>Math.max(-80,Math.min(90,m+rn()*28)));H.push([r[c],avg(r)]);f()};f()}},
+ {q:'מה זה מדד מניות?',o:['המנייה הכי יקרה בבורסה','מספר שמראה איך קבוצה של מניות זזה ביחד','מחיר שהממשלה קובעת','חברה שמוכרת מניות'],c:1,k:'תיזכר בסל של 10 החברות.',e:'מדד עוקב אחרי קבוצה של חברות ומסכם במספר אחד איך כולן זזו ביחד.'},
+ {q:'במדד יש 4 חברות במשקל שווה. השנה הן זזו: +10%, +20%, −10% ו־0%. בכמה אחוזים זז המדד?',n:5,k:'זה פשוט ממוצע: מחברים את הארבעה ומחלקים ב-4.',e:'10 ועוד 20 פחות 10 ועוד 0 הם 20. לחלק ל-4 הם 5%.'},
+ {t:'מדדים שתשמע עליהם',h:`<ul><li><b>ת"א 35:</b> 35 מהחברות הגדולות בבורסה בתל אביב.</li><li><b>ת"א 125:</b> סל ישראלי רחב יותר.</li><li><b>S&amp;P 500:</b> כ-500 חברות גדולות בארצות הברית.</li></ul><p>מדד הוא רק מספר, ואי אפשר לקנות מספר. בשביל זה יש <b>קרן שעוקבת אחרי מדד</b>: היא מחזיקה בשבילך את החברות שבסל, ואתה קונה חלק ממנה.</p><p>יש מדדים רחבים (מאות חברות מתחומים שונים) ויש צרים (רק תחום אחד). ככל שהמדד רחב יותר, הוא פחות תלוי בסיפור אחד.</p>`},
+ {q:'במדד יש 100 חברות במשקל שווה. חברה אחת נסגרת ושווה 0, וכל השאר לא זזות. בכמה אחוזים יירד המדד?',n:1,k:'איזה חלק מהסל היא חברה אחת מתוך 100?',e:'חברה אחת היא 1% מהסל, ולכן המדד יורד רק ב-1%. מי שהחזיק רק אותה איבד 100%.'},
+ {q:'איך אפשר להשקיע לפי מדד?',o:['קונים את המספר של המדד','קונים קרן שעוקבת אחרי המדד','מבקשים מהבורסה להוסיף אותך למדד','אי אפשר, מדד הוא רק למבוגרים'],c:1,k:'אי אפשר לקנות מספר. מי מחזיק את החברות בשבילך?',e:'קרן שעוקבת אחרי מדד מחזיקה את המניות שבסל, וכך בקנייה אחת מקבלים חתיכה מכולן.'},
+ {q:'מדד רחב הוא סל של הרבה חברות. האם הוא יכול לרדת?',o:['לא, תמיד יש חברות שמצילות אותו','כן, כי לפעמים רוב החברות יורדות ביחד','רק אם חברה אחת נסגרת','לא, הבורסה שומרת עליו'],c:1,k:'מה קורה כשהרבה משקיעים נבהלים בבת אחת?',e:'סל מגן מפני כישלון של חברה אחת. הוא לא מגן כשכל השוק יורד, וזה קורה.'}
+]},
+{id:'s5',name:'בלש הגרפים',d:'קוראים היסטוריה של מדדים ומניות: מגמה, קפיצות ותקופות',steps:[
+ {t:'איך קוראים גרף',h:`<p>לרוחב רואים את הזמן, משמאל לימין. לגובה רואים את הערך. הגרפים בתחנה מומצאים, אבל בנויים כמו גרפים אמיתיים. תזיז ותחקור 20 שנה של מדד.</p><div class="tool"><div id="g1"></div><label for="gy">באיזו שנה אתה?</label><input type="range" id="gy" min="0" max="20" value="6" dir="ltr"><p class="out" id="go1"></p></div>`,w(){const f=()=>{const y=+$('gy').value;$('g1').innerHTML=chart([{d:IX,c:'var(--acc)'}],{a:'שנה 0',b:'שנה 20',mark:y,label:'מדד מומצא לאורך 20 שנה'});$('go1').innerHTML=`שנה ${y}: המדד עומד על ${IX[y]}.${y?` מהשנה הקודמת ${pc((IX[y]/IX[y-1]-1)*100)}, מההתחלה ${pc(IX[y]-100)}.`:''}`};$('gy').oninput=f;f()}},
+ {q:'המדד בגרף התחיל ב-100 והגיע אחרי 20 שנה ל-262. בכמה אחוזים הוא עלה בסך הכול?',v:()=>chart([{d:IX,c:'var(--acc)'}],{a:'שנה 0',b:'שנה 20'}),n:162,k:'השינוי לחלק לערך ההתחלתי, כפול 100.',e:'262 פחות 100 הם 162. לחלק ל-100 וכפול 100 הם 162%.'},
+ {t:'אותו מדד, שני סיפורים',h:`<p>תחליף בין התקופות. זה בדיוק אותו מדד!</p><div class="tool"><div class="btns" id="rg"></div><div id="g2"></div><p class="out" id="go2"></p></div><p>לכן בלש טוב תמיד שואל: <b>איזו תקופה מראים לי, ומה היה לפני?</b></p>`,w(){const R=[['שנים 6 עד 8',6,8],['שנים 8 עד 12',8,12],['כל 20 השנים',0,20]];const f=k=>{const[,a,b]=R[k],d=IX.slice(a,b+1);$('rg').innerHTML=R.map((r,i)=>`<button class="${i===k?'sel':''}" aria-pressed="${i===k}">${r[0]}</button>`).join('');[...$('rg').children].forEach((x,i)=>x.onclick=()=>f(i));$('g2').innerHTML=chart([{d,c:'var(--acc)'}],{a:'שנה '+a,b:'שנה '+b});$('go2').innerHTML=`שינוי בתקופה: ${pc((d.at(-1)/d[0]-1)*100)}`};f(0)}},
+ {q:'חבר מראה לך גרף של חודש אחד שבו מנייה עלתה, ואומר "רואים? היא רק עולה!" מה הכי חכם לבקש?',o:['לראות גרף של הרבה שנים','לקנות מהר לפני שתעלה עוד','גרף בצבע אחר','לשאול כמה חברים שלו קנו'],c:0,k:'מה קרה כשהחלפת תקופות באותו מדד?',e:'חודש אחד הוא חתיכה קטנה מהסיפור. בגרף ארוך רואים גם ירידות, קפיצות ומגמה.'},
+ {t:'מנייה מול מדד',h:`<p>כדי להשוות הוגן, מתחילים את שניהם מ-100.</p><div class="tool">${'<div id="g3"></div>'}<div class="key"><i style="background:var(--acc)"></i>מדד רחב &nbsp; <i style="background:var(--red)"></i>מנייה של חברה צעירה</div></div><p>שלושה דברים שמחפשים:</p><ul><li><b>מגמה:</b> לאן זה הולך לאורך זמן?</li><li><b>תנודות:</b> כמה חזק זה קופץ בדרך?</li><li><b>הירידה הגדולה ביותר:</b> כמה הפסידו מהשיא, וכמה זמן לקח לחזור?</li></ul>`,w(){$('g3').innerHTML=chart([{d:IX,c:'var(--acc)'},{d:SX,c:'var(--red)'}],{a:'שנה 0',b:'שנה 20'})}},
+ {q:'לפי הגרף, מה נכון על המנייה (הקו האדום)?',v:()=>chart([{d:IX,c:'var(--acc)'},{d:SX,c:'var(--red)'}],{a:'שנה 0',b:'שנה 20'}),o:['היא תמיד הייתה מתחת למדד','היא קפצה הרבה יותר מהמדד, ולפעמים גם הייתה מעליו','היא רגועה יותר מהמדד','היא עלתה בכל שנה'],c:1,k:'תסתכל על שנים 4 ו-8, ואחר כך על הסוף.',e:'המנייה הגיעה גבוה מאוד בדרך, אבל קפצה חזק וסיימה נמוך. מי שקנה בשיא הפסיד הרבה.'},
+ {q:'מדד ירד מהשיא של 150 ל-120. בכמה אחוזים הוא ירד?',n:20,k:'הירידה היא 30. כמה זה מתוך 150?',e:'30 לחלק ל-150, כפול 100, הם 20%.'},
+ {t:'הטריק של הציר',h:`<p>שני הגרפים מראים <b>בדיוק אותם מספרים</b>: 100, 101, 100, 102, 103.</p><div class="tool two"><div><h3>ציר מ-99 עד 104</h3><div id="g4"></div></div><div><h3>ציר מ-0 עד 120</h3><div id="g5"></div></div></div><p>הראשון נראה כמו זינוק מטורף, והשני כמעט שטוח. תמיד קוראים את המספרים שבצד.</p>`,w(){const d=[100,101,100,102,103];$('g4').innerHTML=chart([{d,c:'var(--acc)'}],{lo:99,hi:104});$('g5').innerHTML=chart([{d,c:'var(--acc)'}],{lo:0,hi:120})}},
+ {q:'גרף של מנייה נראה כמו קו שמזנק לשמיים, אבל הציר מתחיל ב-200 ונגמר ב-204. מה זה אומר?',o:['המנייה הכפילה את עצמה','הגרף שקרי ואסור להראות אותו','השינוי בפועל קטן, בערך 2%','אי אפשר לדעת כלום מהגרף'],c:2,k:'כמה הם 4 מתוך 200?',e:'4 מתוך 200 הם 2%. הגרף נכון, רק מוגדל מאוד.'},
+ {q:'מדד עלה 5 שנים ברצף. מה יקרה בשנה השישית?',o:['הוא יעלה, כי זו המגמה','הוא יירד, כי הגיע תורו','אי אפשר לדעת','הוא יישאר במקום'],c:2,k:'גרף מראה את העבר. מה הוא יודע על העתיד?',e:'העבר עוזר להבין כמה השקעה קופצת ומה כבר קרה לה. הוא לא מגלה מה יקרה מחר.'}
+]},
+{id:'s6',name:'מה בודקים לפני שבוחרים?',d:'רווחים, חובות, ותק, ואיך מזהים עצה גרועה',steps:[
+ {t:'חמש שאלות של משקיע',h:`<p>לפני שקונים מנייה של חברה, שואלים:</p><ul><li><b>איך היא מרוויחה?</b> אם אתה לא מצליח להסביר במשפט, תעצור.</li><li><b>היא מרוויחה לאורך זמן?</b> שנה טובה אחת לא מספיקה.</li><li><b>כמה היא חייבת?</b> חובות גדולים מסוכנים כשהמצב נהיה קשה.</li><li><b>כמה ותק יש לה?</b> חברה ותיקה כבר עברה תקופות קשות. זה לא מבטיח שתעבור גם את הבאה.</li><li><b>המחיר הגיוני?</b> גם חברה מצוינת יכולה להיות יקרה מדי.</li></ul>`},
+ {t:'שלוש חברות על השולחן',h:`<p>כולן מומצאות. תסתכל על הטבלה, ותחשוב מי נראית לך יציבה לפני שתמשיך.</p>${COMP}<p>הרווח הוא באלפי שקלים, משנה 1 עד שנה 3.</p>`},
+ {q:'לאיזו חברה יש רווח יציב לאורך השנים וגם חובות נמוכים?',v:()=>COMP,o:['נעלי בזק','מים זכים','רחפן פלוס'],c:1,k:'תחפש רווחים שדומים זה לזה בכל שנה.',e:'מים זכים מרוויחה בערך אותו דבר בכל שנה וכמעט לא חייבת כסף. נעלי בזק קפצה ואז נפלה, ורחפן פלוס עדיין מפסידה.'},
+ {t:'האם המחיר הגיוני?',h:`<p>דרך פשוטה להתחיל: משווים את <b>שווי החברה</b> ל<b>רווח השנתי</b> שלה.</p><p class="out">שווי החברה ÷ הרווח בשנה = מכפיל הרווח</p><div class="tool"><label for="mv">שווי החברה</label><input type="range" id="mv" min="100000" max="2000000" step="100000" value="1000000"><label for="mp">רווח בשנה</label><input type="range" id="mp" min="20000" max="200000" step="10000" value="100000"><p class="out" id="mo"></p></div><p>מכפיל גבוה אומר בדרך כלל שהמשקיעים <b>מצפים</b> שהחברה תגדל. אם זה לא קורה, המחיר עלול ליפול. משווים בין חברות דומות, ולא מחליטים רק לפי המספר הזה.</p>`,w(){const f=()=>{const v=+$('mv').value,p=+$('mp').value,m=Math.round(v/p*10)/10;$('mo').innerHTML=`${sh(v)} לחלק ל־${sh(p)} = מכפיל <b>${m}</b><br>אם הרווח לא ישתנה, ייקח ${m} שנים של רווחים להגיע לשווי הזה.`};$('mv').oninput=$('mp').oninput=f;f()}},
+ {q:'חברה שווה 600,000 ₪ ומרוויחה 30,000 ₪ בשנה. מה מכפיל הרווח שלה?',n:20,k:'השווי לחלק לרווח השנתי.',e:'600,000 לחלק ל-30,000 הם 20.'},
+ {q:'סרטון ברשת אומר: "המנייה הזאת עומדת לעוף! תקנו היום לפני שיהיה מאוחר!" מה הכי נכון לעשות?',o:['לקנות מעט, ליתר ביטחון','לקנות מהר, כי הוא בטח מבין','לא למהר, ולבדוק את החברה לבד ועם ההורים','לשתף את הסרטון עם חברים'],c:2,k:'למה מישהו זר ילחיץ אותך לקנות דווקא היום?',e:'לחץ למהר הוא סימן אזהרה. לפעמים מי שממליץ כבר קנה, ורוצה שאחרים יעלו לו את המחיר.'},
+ {q:'מישהו מבטיח לך "רווח בטוח של 20% בכל חודש, בלי סיכון". מה זה כנראה?',o:['הזדמנות נדירה','הונאה או טעות, כי אין רווח גבוה בלי סיכון','מדד רחב','דיבידנד'],c:1,k:'אילו היה דבר כזה, למה שלא כולם יעשו אותו?',e:'אף אחד לא יכול להבטיח רווח גבוה בלי סיכון. כשמבטיחים את זה, מתרחקים ומספרים להורים.'},
+ {q:'למה למתחילים פשוט יותר להתחיל ממדד רחב מאשר לבחור מנייה אחת?',o:['כי מדד לא יכול לרדת','כי לא צריך לנחש איזו חברה מתוך מאות תצליח','כי מדד תמיד מרוויח יותר מכל מנייה','כי במדד אין מה להבין בכלל'],c:1,k:'כמה חברות צריך לבדוק לעומק בכל אחת מהאפשרויות?',e:'במדד רחב אתה לא תלוי בניחוש אחד. עדיין צריך להבין מה יש בסל, ולזכור שגם הוא יכול לרדת.'}
+]},
+{id:'s7',name:'כשהבורסה נופלת',d:'ציפיות, פחד ונפילות שאף אחד לא ראה מראש',steps:[
+ {t:'המחיר הוא ציפייה',h:`<p>יאיר, זוכר שהמחיר מראה מה אנשים מצפים שיקרה? בוא נשחק עם זה. תקבע לכמה רווח ציפו, וכמה היה באמת.</p><div class="tool"><label for="e1">המשקיעים ציפו לרווח של</label><input type="range" id="e1" min="10" max="200" step="10" value="150"><label for="e2">הרווח באמת</label><input type="range" id="e2" min="10" max="200" step="10" value="100"><p class="out" id="eo"></p></div><p>זה מודל פשוט. במציאות יש עוד הרבה סיבות, והתגובה לא תמיד הגיונית.</p>`,w(){const f=()=>{const a=+$('e1').value,b=+$('e2').value;$('eo').innerHTML=`ציפו ל־${a} מיליון, והגיעו ${b} מיליון.<br>${b>a?'<span class="up">הפתעה טובה.</span> הרבה ירצו לקנות, והמחיר כנראה יעלה.':b<a?'<span class="down">אכזבה.</span> החברה הרוויחה, ובכל זאת המחיר כנראה יירד.':'בדיוק כמו שציפו. אין הפתעה, אז אולי כמעט לא יזוז.'}`};$('e1').oninput=$('e2').oninput=f;f()}},
+ {q:'ציפו שחברה תרוויח 100 מיליון, והיא הרוויחה 90 מיליון. מה כנראה יקרה למחיר המנייה?',o:['יעלה, כי היא הרוויחה המון','יירד, כי ציפו ליותר','לא יזוז, כי רווח זה תמיד טוב','החברה תיסגר'],c:1,k:'תשווה בין מה שקרה לבין מה שציפו.',e:'90 מיליון זה הרבה כסף, אבל פחות ממה שכולם ציפו. האכזבה גורמת לחלק מהם למכור.'},
+ {t:'איך פחד הופך לנפילה',h:`<div class="flow"><span>המשקיעים משנים את דעתם על העתיד</span><span>חלק מוכרים, והמחיר יורד</span><span>אחרים רואים ירידה ונבהלים</span><span>גם הם מוכרים, והמחיר יורד עוד</span></div><p>זה יכול לקרות לחברה אחת, לתחום שלם או לכל הבורסה. ולפעמים זה מתחיל <b>ביום רגיל לגמרי</b>.</p><p>אחרי נפילה, לפעמים השוק מתאושש מהר, לפעמים זה לוקח שנים, ויש מניות שלא חוזרות אף פעם.</p>`},
+ {t:'אתה חושב שתדע מראש?',h:`<p>בוא נבדוק. תנחש 10 פעמים אם המדד המומצא יעלה או יירד מחר.</p><div class="tool"><div id="g6"></div><div class="btns"><button id="gu" class="go">יעלה</button><button id="gd" class="go">יירד</button></div><p class="out" id="gg" aria-live="polite">עוד לא ניחשת.</p></div>`,w(){let d=[100],ok=0,n=0;const f=()=>$('g6').innerHTML=chart([{d:d.length>1?d:[100,100],c:'var(--acc)'}],{n:11,a:'היום',b:'יום 10'});const go=u=>{n++;const fall=Math.random()<.09,c=fall?-9-Math.random()*5:(Math.random()<.5?-1:1)*(.3+Math.random()*2);d.push(d.at(-1)*(1+c/100));if(u===(c>0))ok++;$('gg').innerHTML=`${fall?'נפילה פתאומית! ':''}המדד זז ${pc(c)}. צדקת ${ok} מתוך ${n}.${n===10?' ככה זה נראה כשמנחשים: לפעמים יש מזל, אבל אין שיטה.':''}`;if(n===10)$('gu').disabled=$('gd').disabled=true;f()};$('gu').onclick=()=>go(true);$('gd').onclick=()=>go(false);f()}},
+ {q:'מה הסימן הבטוח שמחר הבורסה תיפול?',o:['היא עלתה הרבה זמן','כולם מדברים עליה','יש חדשות רעות','אין סימן בטוח כזה'],c:3,k:'תיזכר במשחק הניחושים.',e:'אין סימן בטוח. לכן לא בונים תוכנית שתלויה בניחוש, אלא תוכנית שמחזיקה גם אם תבוא נפילה.'},
+ {q:'השקעת 1,000 ₪, והשוק נפל ב-30%. כמה שווה ההשקעה עכשיו? (בשקלים)',n:700,k:'30% מ-1,000 הם 300.',e:'1,000 פחות 300 הם 700 ₪. צריך לדעת מראש שזה יכול לקרות, ולהשקיע רק כסף שלא צריך בקרוב.'},
+ {q:'מה נכון לגבי הזמן שלוקח לשוק להתאושש מנפילה?',o:['תמיד שבוע','הוא חייב לחזור תוך שנה','יכול לקחת חודשים או שנים, ואין הבטחה','הוא אף פעם לא חוזר'],c:2,k:'יש כאן שתי תשובות קיצוניות מדי, ואחת עם מספר קבוע.',e:'כל נפילה שונה. לכן חשוב שלא תצטרך את הכסף דווקא אז.'},
+ {q:'יש לך מדד רחב, ואתה לא צריך את הכסף בשנים הקרובות. השוק נפל השבוע. מה הכי כדאי לעשות קודם?',o:['למכור הכול מיד, מפחד','לעצור, להירגע ולבדוק אם משהו בתוכנית שלך השתנה','לקנות בכל הכסף מנייה מסוכנת כדי להחזיר מהר','למחוק את האפליקציה ולהעמיד פנים שלא קרה כלום'],c:1,k:'איזו החלטה לא מגיעה מתוך בהלה?',e:'החלטות מפחד הן בדרך כלל לא טובות. עוצרים, בודקים את התוכנית ומתייעצים, ורק אז מחליטים.'}
+]},
+{id:'s8',name:'סיכון, פיזור וזמן',d:'לא שמים את כל הביצים בסל אחד, ונותנים לזמן לעבוד',steps:[
+ {t:'סיכוי וסיכון הולכים ביחד',h:`<p><b>סיכון</b> הוא כמה רע זה יכול להיות, ועד כמה קשה לדעת מה יקרה.</p><ul><li>השקעה רגועה: בדרך כלל זזה מעט, ולכן גם הרווח האפשרי קטן יותר.</li><li>השקעה מסוכנת: יכולה להצליח בענק, ויכולה גם למחוק את רוב הכסף.</li></ul><p>שים לב: סיכון גבוה הוא <b>אפשרות</b> לרווח גבוה, לא הבטחה.</p>`},
+ {t:'כוחו של הפיזור',h:`<p>כל נקודה היא שנה אפשרית אחת. תגדיל את מספר החברות בתיק ותראה מה קורה לנקודות.</p><div class="tool"><label for="dv">כמה חברות בתיק?</label><input type="range" id="dv" min="1" max="50" value="1"><div id="dd"></div><p class="out" id="do"></p></div>`,w(){const M=[...Array(120)].map(()=>rn()*11),Z=[...Array(120)].map(()=>rn());const f=()=>{const n=+$('dv').value,r=M.map((m,i)=>Math.max(-100,6+m+Z[i]*34/Math.sqrt(n)));$('dd').innerHTML=dots(r);const q=[...r].sort((a,b)=>a-b);$('do').innerHTML=`${n===1?'חברה אחת':n+' חברות'}: ברוב השנים התוצאה בין ${pc(q[12])} ל־${pc(q[107])}. בשנה הגרועה: ${pc(q[0])}.`};$('dv').oninput=f;f()}},
+ {q:'מה פיזור טוב עושה?',o:['מבטיח שלא תפסיד','מקטין את הנזק אם חברה אחת נכשלת','מגדיל תמיד את הרווח','גורם לכל החברות לעלות'],c:1,k:'הנקודות התקרבו זו לזו, אבל האם כולן היו ברווח?',e:'פיזור מקטין את התלות בחברה אחת. שנים גרועות לכל השוק עדיין יכולות לקרות.'},
+ {q:'יש לך 5 מניות, וכולן של חברות משחקי מחשב. האם זה תיק מפוזר?',o:['כן, כי יש 5 חברות','לא מספיק, כי כולן באותו תחום ועלולות ליפול ביחד','כן, אם כולן מצליחות עכשיו','לא, כי צריך בדיוק 100'],c:1,k:'מה יקרה לכולן אם אנשים יקנו פחות משחקים?',e:'פיזור טוב הוא גם בין תחומים, ורצוי גם בין מדינות. אחרת כולן תלויות באותו סיפור.'},
+ {t:'הזמן עובד בשבילך',h:`<p>כשמרוויחים, בשנה הבאה מרוויחים גם <b>על הרווח</b>. זה נקרא <b>ריבית דריבית</b>, והיא מתגברת עם הזמן.</p><div class="tool"><label for="cy">כמה שנים?</label><input type="range" id="cy" min="1" max="30" value="10"><label for="cr">כמה אחוזים בכל שנה?</label><input type="range" id="cr" min="-5" max="10" value="6"><div id="cc"></div><p class="out" id="co"></p></div><p>בחיים אין אחוז קבוע. יש שנים טובות ושנים רעות, ואף אחד לא מבטיח את הממוצע.</p>`,w(){const f=()=>{const y=+$('cy').value,r=+$('cr').value,d=[...Array(y+1)].map((_,i)=>1000*(1+r/100)**i);$('cc').innerHTML=chart([{d,c:'var(--acc)'}],{a:'היום',b:'שנה '+y});$('co').innerHTML=`1,000 ₪ ב־${pc(r)} לשנה, במשך ${y===1?'שנה':y+' שנים'}: ${sh(d.at(-1))}`};$('cy').oninput=$('cr').oninput=f;f()}},
+ {q:'1,000 ₪ עלו ב-10% בשנה הראשונה, ושוב ב-10% בשנה השנייה. כמה יש עכשיו? (בשקלים)',n:1210,k:'אחרי שנה יש 1,100. עכשיו 10% מתוך 1,100.',e:'10% מ-1,100 הם 110, ולכן יש 1,210 ₪. ה-10 ₪ הנוספים הם רווח על הרווח.'},
+ {q:'חסכת לטיול שיוצא בעוד חצי שנה. האם לשים את הכסף במניות?',o:['כן, כך יהיה יותר כסף לטיול','לא, כי אם השוק ייפול לא יהיה זמן לחכות','כן, אבל רק במנייה אחת','לא משנה, חצי שנה זה הרבה זמן'],c:1,k:'מה יקרה אם תהיה נפילה חודש לפני הטיול?',e:'במניות משקיעים כסף שלא צריך בשנים הקרובות. כסף לטיול קרוב שומרים במקום בטוח יותר.'},
+ {q:'איזה משפט נכון?',o:['סיכון גבוה מבטיח רווח גבוה','סיכון גבוה הוא אפשרות לרווח גבוה וגם להפסד גדול','השקעה רגועה אף פעם לא יורדת','אפשר להרוויח הרבה בלי שום סיכון'],c:1,k:'תחפש את המשפט בלי הבטחות מוגזמות.',e:'סיכון עובד לשני הכיוונים. לכן שמים בדברים מסוכנים רק סכום קטן שאפשר להפסיד.'}
+]},
+{id:'s9',name:'איך מתחילים נכון',d:'קודם מדדים רחבים וותיקים, ורק אחר כך קצת סיכון',steps:[
+ {t:'סולם המשקיע',h:`<div class="flow"><span><b>1. כסף בצד.</b> קודם שומרים כסף לדברים שצריך בקרוב.</span><span><b>2. מדד רחב וותיק.</b> רוב הכסף הולך לסל של הרבה חברות גדולות.</span><span><b>3. סבלנות.</b> מוסיפים לאט ונותנים לזה שנים.</span><span><b>4. קצת סיכון.</b> רק אחרי שהצטבר סכום, ורק חלק קטן ממנו.</span></div><p>למה בסדר הזה? כי בהתחלה עוד לומדים, וטעות אחת במנייה מסוכנת יכולה למחוק את הכול.</p><p>וכמובן, עם כסף אמיתי מחליטים ביחד עם אמא ואבא.</p>`},
+ {q:'חסכת 1,000 ₪ שלא תצטרך בשנים הקרובות, ואתה רק מתחיל. מה מתאים לסולם שלמדנו?',o:['להשקיע הכול בחברה צעירה שאולי תצליח','להשקיע במדד רחב וותיק','לחלק בין שתי מניות שחבר המליץ עליהן','לחכות ליום שבו בטוח שהשוק יעלה'],c:1,k:'באיזה שלב בסולם אתה נמצא?',e:'מתחילים מבסיס רחב. גם הוא יכול לרדת, אבל הוא לא תלוי בחברה אחת.'},
+ {t:'כמה סיכון נכנס לתיק?',h:`<p>תחלק 1,000 ₪ בין מדד רחב לבין מנייה מסוכנת, ותראה מה קורה בשנה טובה ובשנה רעה. המספרים מומצאים לשם הדוגמה.</p><div class="tool"><label for="rk">כמה ₪ במנייה המסוכנת?</label><input type="range" id="rk" min="0" max="1000" step="50" value="100"><div id="rb2"></div><p class="out" id="ro"></p></div>`,w(){const f=()=>{const r=+$('rk').value,m=1000-r,g=m*1.12+r*1.6,b=m*.75+r*.2;$('rb2').innerHTML=row('שנה טובה',(g/1000-1)*100,true)+row('שנה רעה',(b/1000-1)*100,true);$('ro').innerHTML=`${sh(m)} במדד ו־${sh(r)} במנייה.<br>שנה טובה: ${sh(g)}. שנה רעה: ${sh(b)}.`};$('rk').oninput=f;f()}},
+ {q:'צברת 3,000 ₪ במדד רחב, והחלטת ש-10% מהסכום יכולים ללכת למשהו מסוכן יותר. כמה שקלים זה?',n:300,k:'10% זה עשירית.',e:'עשירית מ-3,000 היא 300 ₪. גם אם הכול יימחק, 2,700 ₪ לא תלויים במנייה הזאת.'},
+ {t:'פעם אחת או לאט לאט?',h:`<p>אף אחד לא יודע מתי המחיר נמוך. לכן הרבה אנשים מוסיפים <b>סכום קבוע בכל חודש</b>:</p><ul><li>כשהמחיר גבוה, הסכום קונה פחות.</li><li>כשהמחיר נמוך, אותו סכום קונה יותר.</li></ul><div class="tool"><p class="out" style="margin:0">100 ₪ כשיחידה עולה 10 ₪ = 10 יחידות<br>100 ₪ כשיחידה עולה 5 ₪ = 20 יחידות</p></div><p>זה לא מבטיח רווח. זה פשוט חוסך את הניסיון לנחש את היום המושלם.</p>`},
+ {q:'אתה מוסיף 100 ₪ בכל חודש. החודש יחידה של הקרן עולה 4 ₪. כמה יחידות תקבל?',n:25,k:'100 לחלק למחיר של יחידה אחת.',e:'100 לחלק ל-4 הם 25 יחידות.'},
+ {q:'חבר השקיע הכול במנייה מסוכנת והכפיל את הכסף. מה אפשר ללמוד מזה?',o:['שזו השיטה הכי טובה','שהפעם הוא הצליח, אבל אותה החלטה יכלה להיגמר גם בהפסד גדול','שהוא יודע לחזות את העתיד','שמדדים הם בזבוז זמן'],c:1,k:'האם תוצאה טובה תמיד אומרת שההחלטה הייתה טובה?',e:'שומעים בעיקר על מי שהצליח, ופחות על מי שהפסיד. בודקים את ההחלטה ולא רק את התוצאה.'},
+ {q:'הכסף שלך במדד רחב לשנים ארוכות. מה הרגל טוב?',o:['לבדוק כל שעה ולמכור כשיורד','להחליף מנייה כל שבוע','לבדוק מדי פעם ולהיצמד לתוכנית','לא להסתכל אף פעם, גם אם התוכנית השתנתה'],c:2,k:'משהו באמצע, בין לחץ להתעלמות.',e:'בדיקה כל שעה בעיקר מלחיצה וגורמת להחלטות מהירות. מספיק לבדוק מדי פעם שהתוכנית עדיין מתאימה.'}
+]},
+{id:'sim',name:'הסימולטור: 1,000 ₪',d:'שוק מומצא, 10 שנים, והפתעות שלא תראה מראש'},
+{id:'s11',name:'מבחן אלוף השוק',d:'10 שאלות מכל התחנות ותעודה עם השם שלך',steps:[
+ {t:'המבחן המסכם',h:`<p>יאיר, הגעת לסוף המסלול. לפניך 10 שאלות מכל התחנות. הפעם <b>אין רמזים</b>, ויש ניסיון אחד לכל שאלה. כל תשובה נכונה שווה 20 נקודות.</p><p>בסוף מחכה לך תעודה. בהצלחה!</p>`},
+ {x:1,q:'מה אתה מקבל כשאתה קונה מנייה?',o:['הבטחה לרווח','חלק קטן מהבעלות על חברה','הלוואה מהחברה','מקום עבודה בחברה'],c:1,e:'מנייה היא חלק מהבעלות על חברה.'},
+ {x:1,q:'מנייה עולה 25 ₪ ויש 4,000 מניות. כמה שווה החברה? (בשקלים)',n:100000,e:'25 כפול 4,000 הם 100,000 ₪.'},
+ {x:1,q:'מנייה ירדה מ-80 ₪ ל-60 ₪. בכמה אחוזים היא ירדה?',n:25,e:'20 לחלק ל-80, כפול 100, הם 25%.'},
+ {x:1,q:'השקעה של 200 ₪ ירדה ב-50% ואז עלתה ב-50%. כמה יש עכשיו? (בשקלים)',n:150,e:'אחרי הירידה נשארו 100 ₪, ו-50% מהם הם 50. ביחד 150 ₪.'},
+ {x:1,q:'למה מדד רחב בדרך כלל רגוע יותר ממנייה אחת?',o:['כי הממשלה שומרת עליו','כי עליות וירידות של חברות שונות מאזנות חלק זו את זו','כי הוא לא יכול לרדת','כי הוא יקר יותר'],c:1,e:'כשחברה אחת נופלת, אחרות אולי עולות. נפילה של כל השוק עדיין פוגעת גם במדד.'},
+ {x:1,q:'איזה גרף עוזר יותר להבין איך השקעה מתנהגת?',o:['של היום האחרון','של השבוע הכי טוב שלה','של שנים רבות, כולל הירידות','של מנייה אחרת'],c:2,e:'תקופה ארוכה מראה מגמה, תנודות וירידות גדולות.'},
+ {x:1,q:'חברה הודיעה על רווח, והמנייה שלה ירדה. מה ההסבר הסביר ביותר?',o:['המשקיעים ציפו ליותר','רווח תמיד מוריד מחיר','הבורסה התקלקלה','החברה ביקשה להוריד את המחיר'],c:0,e:'המחיר זז לפי ההבדל בין מה שציפו לבין מה שקרה.'},
+ {x:1,q:'מתי תגיע הנפילה הבאה של הבורסה?',o:['אחרי 5 שנים של עליות','כשכולם מדברים עליה','אי אפשר לדעת מראש','בסוף כל שנה'],c:2,e:'אין סימן בטוח, ולכן בונים תוכנית שמתאימה גם לנפילה.'},
+ {x:1,q:'איזה תיק הכי מפוזר?',o:['מנייה אחת של חברה ענקית','5 חברות משחקים','מדד רחב של מאות חברות מתחומים שונים','שתי מניות שעלו השנה'],c:2,e:'הרבה חברות מתחומים שונים תלויות פחות בסיפור אחד.'},
+ {x:1,q:'מה הסדר הנכון למתחילים?',o:['קודם מניות מסוכנות, ואחר כך מדדים','קודם כסף בצד, אחר כך מדד רחב, ורק אז מעט סיכון','קודם לנחש מתי השוק ייפול','הכול ביחד ביום הראשון'],c:1,e:'בונים בסיס רחב, ורק אחרי שהצטבר סכום מוסיפים חלק קטן מסוכן יותר.'}
+]}];
+function dgOk(){return ST[2].steps.filter((s,i)=>s.dg&&S.ans['s3-'+i]?.ok).length}
+
+/* ---------- ניקוד ותצוגה ---------- */
+const pts=()=>Object.values(S.ans).reduce((a,x)=>a+(x.p||0),0)+S.simPts;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const hud=()=>{const p=pts(),i=RANK.findLastIndex(r=>p>=r[0]),nx=RANK[i+1];$('hTitle').textContent=RANK[i][1];$('hPts').textContent=p;$('bar').firstChild.style.width=(nx?(p-RANK[i][0])/(nx[0]-RANK[i][0])*100:100)+'%';return i};
+let cur=null,si=0;
+const list=()=>cur.steps.map((s,i)=>({...s,i})).filter(s=>!s.if||s.if());
+function show(v,keep){S.view=v;for(const m of['map','play','sim'])$(m).hidden=true;$('toMap').hidden=v==='map';
+ if(v==='map'){$('map').hidden=false;drawMap()}else if(v==='sim'){$('sim').hidden=false;drawSim()}
+ else{cur=ST.find(s=>s.id===v);$('play').hidden=false;si=S.done[v]&&!keep?0:Math.min(S.steps[v]||0,list().length-1);drawStep()}
+ hud();save();if(!keep)scrollTo(0,0)}
+function drawMap(){
+ $('stations').innerHTML=ST.map((s,i)=>`<li><button data-s="${s.id}" class="${S.done[s.id]?'done':''}"><span class="n">${i+1}</span><h3>${s.name}</h3><small>${s.d}${S.done[s.id]?'<br><b>הושלמה, אפשר לחזור</b>':''}</small></button></li>`).join('');
+ $('badges').innerHTML=Object.entries(BADGE).map(([k,b])=>`<div class="${S.done[k]?'':'off'}">${medal(k)}${b[0]}</div>`).join('');
+ const r=hud();$('ranks').innerHTML=RANK.map((x,i)=>`<li class="${i===r?'now':''}">${x[1]} (${x[0]})</li>`).join('');
+ const NP=[[70,350],[150,318],[260,288],[365,246],[470,206],[580,160],[650,300],[790,262],[890,206],[1000,150],[1120,92]];$('nodes').innerHTML=NP.map(([x,y],i)=>{const d=S.done[ST[i].id];return`<circle cx="${x}" cy="${y}" r="19" fill="${d?'#d9f26b':'#04231f'}" stroke="${i===6?'#ff8a72':'#d9f26b'}" stroke-width="4"/><text x="${x}" y="${y+6}" fill="${d?'#04231f':'#f2f8ec'}">${i+1}</text>`}).join('');$('cert').hidden=!S.done.s11;
+ $('start').textContent=pts()||Object.keys(S.steps).length?'ממשיכים, יאיר':'מתחילים'}
+function drawStep(){const L=list(),s=L[si],key=cur.id+'-'+s.i;S.steps[cur.id]=si;save();
+ $('stName').textContent=`תחנה ${ST.indexOf(cur)+1}: ${cur.name}`;$('dots').innerHTML=L.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+ $('next').parentNode.hidden=false;$('prev').disabled=!si;$('next').textContent=si===L.length-1?'לסיים את התחנה':'הבא';
+ if(s.t){$('step').innerHTML=`<h2>${s.t}</h2>${s.h}`;s.w?.();$('next').disabled=false}else drawQ(s,key)}
+const GOOD=['בול, יאיר!','יפה מאוד!','ככה עושים את זה!','מצוין, יאיר!'];
+function drawQ(s,key){const a=S.ans[key]||{t:0,w:[]};$('next').disabled=!a.end;
+ let fb='';
+ if(a.end)fb=a.ok?`<div class="fb good"><b>${GOOD[s.i%4]}${a.p?` ${a.p} נקודות`:''}</b>${s.e}</div>`:`<div class="fb"><b>${s.dg?'לא נורא, בשביל זה בודקים.':'בוא נבין את זה ביחד, יאיר:'}</b>${s.e}</div>`;
+ else if(a.t)fb=`<div class="fb"><b>עוד לא. הנה רמז:</b>${s.k}</div>`;
+ $('step').innerHTML=`<h2>${s.dg?'בדיקה קצרה':'שאלה'}</h2><p style="font-size:20px">${s.q}</p>`+(s.v?`<div>${s.v()}</div>`:'')+(s.o?`<div class="opts">${s.o.map((o,i)=>`<button data-o="${i}" class="${a.end&&i===s.c?'ok':a.w.includes(i)?'bad':''}" ${a.end||a.w.includes(i)?'disabled':''}>${o}</button>`).join('')}</div>`
+ :`<form class="num"><input id="ansIn" inputmode="decimal" autocomplete="off" aria-label="התשובה שלך" ${a.end?`disabled value="${a.ok?s.n:a.w.at(-1)}"`:''}><button class="go" ${a.end?'disabled':''}>בדיקה</button></form>`)+`<div aria-live="polite">${fb}</div>`;
+ const sub=(ok,v)=>{a.t++;if(ok){a.ok=a.end=true;a.p=s.dg?0:a.t===1?20:10}else{a.w.push(v);if(s.dg||s.x||a.t>1)a.end=true}S.ans[key]=a;save();hud();drawQ(s,key)};
+ $('step').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>sub(+b.dataset.o===s.c,+b.dataset.o));
+ const f=$('step').querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('ansIn').value.replace(/[,₪%\s]/g,'');if(t===''||isNaN(t)){$('ansIn').focus();return}sub(Math.abs(+t-s.n)<.01,+t)}}
+$('next').onclick=()=>{const L=list();if(si<L.length-1){si++;drawStep();scrollTo(0,0);return}
+ S.done[cur.id]=1;S.steps[cur.id]=0;save();hud();const keys=L.filter(s=>s.q&&!s.dg),got=keys.reduce((x,s)=>x+(S.ans[cur.id+'-'+s.i]?.p||0),0),nx=ST[ST.indexOf(cur)+1];
+ $('dots').innerHTML='';$('next').parentNode.hidden=true;if(cur.id==='s11'){cert(got,keys.length*20);return}
+ $('step').innerHTML=`<h2>כל הכבוד, יאיר! סיימת את התחנה</h2>${medal(cur.id)}<p class="out">קיבלת את התג "${BADGE[cur.id][0]}" ו-${got} נקודות מתוך ${keys.length*20}.</p><div class="btns"><button class="go" id="goN">לתחנה הבאה: ${nx.name}</button></div>`;
+ $('goN').onclick=()=>show(nx.id);scrollTo(0,0)};
+function cert(got,max){const t=RANK[hud()][1],n=Object.keys(BADGE).filter(k=>S.done[k]).length;$('stName').textContent='התעודה שלך';$('dots').innerHTML='';
+ $('step').innerHTML=`<div class="cert">${medal('s11')}<p>תעודת סיום של המסלול "יאיר בבורסה"</p><div class="who">יאיר</div><p style="font-size:22px;font-weight:700">בתואר: ${t}</p><p>${pts()} נקודות, ${n} תגים מתוך ${Object.keys(BADGE).length}, ו-${got} מתוך ${max} במבחן המסכם.</p><p>למדת לקרוא גרף, לחשב אחוזים, לפזר סיכון ולהישאר רגוע גם כשהשוק נופל.</p></div><p>רוצה לשמור? אפשר לצלם מסך ולשלוח לאמא.</p><div class="btns"><button class="go" id="goM">למפה</button></div>`;
+ $('next').parentNode.hidden=true;$('goM').onclick=()=>show('map');scrollTo(0,0)}
+$('cert').onclick=()=>{show('s11');const k=cur.steps.map((q,i)=>q.x?S.ans['s11-'+i]?.p||0:0);cert(k.reduce((a,b)=>a+b,0),200)};
+$('prev').onclick=()=>{si--;drawStep();scrollTo(0,0)};
+$('toMap').onclick=()=>show('map');$('stations').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&!b.disabled)show(b.dataset.s)};
+$('start').onclick=()=>show((ST.find(s=>!S.done[s.id])||ST[0]).id);
+$('reset').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;$('yes').onclick=()=>{S={ans:{},done:{},steps:{},simPts:0,sim:null,view:'map'};$('sure').hidden=true;show('map')};
+
+/* ---------- הסימולטור ---------- */
+const T=20,AS=[['מדד 100 הגדולות','סל של 100 חברות גדולות וותיקות. אם אחת נופלת, יש עוד 99.','סיכון בינוני'],['אור לכולם','חברת חשמל ותיקה. לא מרגשת, זזה לאט יחסית.','סיכון בינוני'],['פיקסל גיימס','חברת משחקי מחשב. משחק מצליח מקפיץ אותה, כישלון מפיל.','סיכון גבוה'],['רובו־סטארט','חברה צעירה שבונה רובוטים. אולי תצליח בענק, ואולי תיסגר.','סיכון גבוה מאוד']];
+const NEWS={up:['{c} דיווחה על רווחים טובים מהצפוי','משקיעים מתלהבים ממוצר חדש של {c}','{c} חתמה על עסקה גדולה'],dn:['{c} הרוויחה יפה, אבל המשקיעים ציפו ליותר','מוצר של {c} מתעכב, והמשקיעים מאוכזבים','מתחרה חדשה מפחידה את המשקיעים של {c}']};
+const CR=['השוק כולו נופל. אתמול הכול נראה רגיל, והיום כולם ממהרים למכור.','נפילה חדה בבורסה! המשקיעים שינו את דעתם על העתיד בבת אחת, בלי אזהרה.'];
+function gen(){const R=Math.random,g=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.2832*R()),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const c1=3+Math.floor(R()*15),cs=[c1];if(R()<.3)cs.push(1+Math.floor(R()*T));const rec=R()<.7;
+ const px=[[100,100,100,100]],news=['השוק נפתח. במה תשקיע?'];let dead=false;
+ for(let t=1;t<=T;t++){const cr=cs.includes(t),m=cr?-(.18+.14*R()):.035+.055*g()+(rec&&cs.some(c=>t>c&&t<=c+4)?.04:0),k=1+Math.floor(R()*3),sg=R()<.55?1:-1;
+  const r=[m,.001+.65*m+.08*g(),1.25*m+.1*g(),1.4*m+.18*g()];if(!cr)r[k]+=sg*[0,.05,.14,.22][k]*(.6+R()*.8);
+  const p=px[t-1].map((v,i)=>v*(1+cl(r[i],-.8,1.2)));let n=cr?CR[t%2]:NEWS[sg>0?'up':'dn'][Math.floor(R()*3)].replace('{c}',AS[k][0]);
+  if(!cr&&k===3&&dead)n='שקט יחסית בבורסה. לא קרה משהו מיוחד.';
+  if(!cr&&!dead&&t>5&&R()<.015){dead=true;n='רובו־סטארט נסגרה. מי שהחזיק את המנייה איבד את מה ששם בה.'}
+  if(dead)p[3]=0;else if(!cr&&(r[k]>0)!==(sg>0))n='יום מסחר מעורב: חלק מהמניות עלו וחלק ירדו.'.replace('יום מסחר','תקופה').replace('מעורב','מעורבת');
+  px.push(p);news.push(n)}
+ return{t:0,cash:1000,u:[0,0,0,0],px,news,cs,hist:[1000],panic:false,held:false,mix:0,trades:0}}
+window.__gen=gen;
+const val=G=>G.cash+G.u.reduce((a,u,i)=>a+u*G.px[G.t][i],0);
+function drawSim(){if(!S.sim)S.sim=gen();const G=S.sim,v=val(G),P=G.px[G.t],end=G.t===T,cr=G.cs.includes(G.t),prev=G.hist.at(-2),idx=G.px.slice(0,G.t+1).map(p=>10*p[0]);
+ const D=G.hist.length>1?G.hist:[1000,1000],I=idx.length>1?idx:[1000,1000];
+ let h=`<p>${G.t?'':'יאיר, קיבלת 1,000 ₪ של משחק. '}כל תור הוא חצי שנה, ובסך הכול 10 שנים. החברות והמחירים מומצאים ומשתנים בכל משחק. כאן אפשר לקנות גם חלק ממנייה.</p><div class="two"><div><div class="big" id="total">${sh(v)}</div><p>${G.t?`בתור האחרון ${pc((v/prev-1)*100)}, מההתחלה ${pc((v/1000-1)*100)}`:'עוד לא השקעת כלום'}<br>במזומן: <b>${sh(G.cash)}</b></p></div><div>${chart([{d:I,c:'var(--ink)',w:3,dash:1},{d:D,c:'var(--red)'}],{n:T+1,a:'התחלה',b:'\u200f10 שנים',label:'שווי התיק שלך לעומת השקעה של הכול במדד'})}<div class="key"><i style="background:var(--red)"></i>התיק שלך &nbsp; <i style="background:var(--ink)"></i>אם הכול היה במדד</div></div></div>`;
+ if(end){let dd=0,mx=0;G.hist.forEach(x=>{mx=Math.max(mx,x);dd=Math.max(dd,mx?1-x/mx:0)});const inv=G.trades>0,calm=G.held&&!G.panic,mix=G.mix>=10,p=inv?40+(calm?30:0)+(mix?30:0):0;
+  if(inv){S.done.sim=1;if(calm)S.done.calm=1;if(mix)S.done.mix=1;S.simPts=Math.max(S.simPts,p);save();hud()}
+  h+=`<div class="tool"><h3>עברו 10 שנים. מה קרה?</h3><ul><li>התחלת עם 1,000 ₪ וסיימת עם ${sh(v)} (${pc((v/1000-1)*100)}).</li><li>אם הכול היה במדד: ${sh(idx.at(-1))}.</li><li>הירידה הכי גדולה של התיק מהשיא: ${pc(-dd*100)}.</li><li>${!G.held?'בזמן הנפילה לא החזקת השקעות.':calm?'לא מכרת מיד אחרי נפילה. זה קור רוח!':'מכרת מיד אחרי נפילה. הרבה אנשים עושים את זה מפחד, ואז מפספסים אם השוק עולה חזרה.'}</li><li>${mix?'רוב הזמן הכסף היה מפוזר, במדד או בכמה השקעות.':'רוב הזמן הכסף לא היה מפוזר, אז היית תלוי במעט חברות או נשארת במזומן.'}</li></ul><p><b>${inv?`קיבלת ${p} נקודות מתוך 100.`:'הפעם לא השקעת, אז אין נקודות. תנסה שוב?'}</b> הנקודות הן על החלטות טובות ולא על כמה הרווחת, כי ברווח יש גם מזל.</p><p>תשחק שוב ותראה: אותן החלטות יכולות להיגמר אחרת לגמרי.</p><div class="btns"><button class="go" id="again">משחק חדש</button><button id="toEx">למבחן המסכם</button></div></div>`}
+ else h+=`<div id="news" class="${cr?'crash':''}" role="status">${G.news[G.t]}</div><div class="assets">${AS.map((a,i)=>{const ch=G.t?(P[i]/(G.px[G.t-1][i]||1)-1)*100:0,own=G.u[i]*P[i],x=P[i]<=0;return`<div class="asset"><h3>${a[0]}</h3><p>${a[1]}<br><b>${a[2]}</b></p><div>${x?'<b>החברה נסגרה</b>':`מחיר: <b>${sh(P[i])}</b> ${G.t?pc(ch):''}`}</div><div>יש לך: <b>${sh(own)}</b></div><div class="btns"><button data-b="${i}" aria-label="לקנות ${a[0]} ב-100 שקלים" ${x||G.cash<1?'disabled':''}>לקנות ב-100</button><button data-l="${i}" aria-label="למכור ${a[0]} ב-100 שקלים" ${own<1?'disabled':''}>למכור ב-100</button></div></div>`}).join('')}</div><div class="btns"><button class="go" id="turn">להמשיך חצי שנה (${G.t+1} מתוך ${T})</button><button id="again">משחק חדש</button></div>`;
+ $('simBody').innerHTML=h;
+ $('simBody').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=Math.min(100,G.cash);G.cash-=x;G.u[i]+=x/P[i];G.trades++;re(b)});
+ $('simBody').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=+b.dataset.l,own=G.u[i]*P[i],x=Math.min(100,own);G.cash+=x;G.u[i]=x===own?0:G.u[i]-x/P[i];G.trades++;if(cr)G.panic=true;re(b)});
+ const re=b=>{const q=b.dataset.b?`[data-b="${b.dataset.b}"]`:`[data-l="${b.dataset.l}"]`;save();drawSim();$('simBody').querySelector(q)?.focus({preventScroll:true})};
+ if($('toEx'))$('toEx').onclick=()=>show('s11');
+ $('again').onclick=()=>{S.sim=gen();save();drawSim();scrollTo(0,0)};
+ if(!end)$('turn').onclick=()=>{const w=G.u.map((u,i)=>u*P[i]),inv=w.reduce((a,x)=>a+x,0);if(inv>=300&&(w[0]>=inv*.4||w.filter(x=>x>=inv*.15).length>=3))G.mix++;G.t++;if(G.cs.includes(G.t)&&inv>=100)G.held=true;G.hist.push(val(G));save();drawSim()}}
+
+/* ---------- התחלה ---------- */
+const boot=d=>{try{const x=d?.ans?d:JSON.parse(localStorage.getItem(KEY));if(x?.ans)S={...S,...x}}catch{}show((S.view==='map'||ST.some(s=>s.id===S.view))?S.view:'map',true)};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
