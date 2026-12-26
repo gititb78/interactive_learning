@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>יאיר בבורסה</title>
-<meta name="claude:search" content="לומדה אינטראקטיבית בעברית שמלמדת ילד בשם יאיר מה זו בורסה, מנייה, אחוזים, מדד, גרפים, סיכון ופיזור. עוברים 11 תחנות, עונים על שאלות, צוברים נקודות, תארים ותגים, משקיעים 1,000 שקלים בסימולציה של שוק מומצא ומסיימים במבחן ותעודה. עיצוב כהה בסגנון אפליקציית השקעות.">
+<title>מתחילים בבורסה</title>
+<meta name="claude:search" content="לומדה אינטראקטיבית בעברית שמלמדת מאפס מה זו בורסה, מנייה, אחוזים, מדד, גרפים, סיכון ופיזור. בהתחלה מכניסים שם, והלומדה פונה לפי השם. עוברים 11 תחנות, עונים על שאלות, צוברים נקודות, תארים ותגים, משקיעים 1,000 שקלים בסימולציה של שוק מומצא ומסיימים במבחן ותעודה. עיצוב כהה בסגנון אפליקציית השקעות.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#06302a;--deep:#04231f;--ink:#f2f8ec;--soft:#0d433a;--line:#3d7a6d;--mut:#b5d0c6;--acc:#d9f26b;--red:#ff8a72;--up:#8fe8b0}
@@ -32,7 +32,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #hud button{margin-inline-start:auto;padding:4px 16px;min-height:44px}
 #bar{flex:1 1 110px;max-width:220px;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}#bar i{display:block;height:100%;background:var(--acc)}
 </style>
-<div id="hud"><div class="wrap"><span>יאיר, <b id="hTitle">מתחיל</b></span><span><b id="hPts">0</b> נקודות</span><div id="bar" role="img" aria-label="התקדמות לתואר הבא"><i style="width:0"></i></div><button id="toMap">למפה</button></div></div>
+<main id="hello" data-raw hidden>
+<style>
+#hello{background:var(--deep);min-height:100vh;padding-block:clamp(36px,8vw,90px)}
+#hello p{color:var(--mut);font-size:19px;max-width:48ch;margin:12px 0 26px}
+#hello form{display:grid;gap:22px;max-width:440px}
+#hello label.big1,#hello legend{font-weight:700;font-size:19px;padding:0;margin-bottom:8px;display:block}
+#nameIn{width:100%;min-height:54px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:21px}
+#hello fieldset{border:0;margin:0;padding:0}.pick{display:flex;gap:10px}
+.pick label{flex:1;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer}.pick label:has(:checked){border-color:var(--acc)}.pick input{accent-color:var(--acc);width:20px;height:20px}
+#who{margin-top:38px}#who .btns{margin-top:10px}
+</style>
+<div class="wrap"><h1>מתחילים בבורסה</h1><p>11 תחנות, תגים ותארים בדרך, ותיק של 1,000 ₪ של משחק לנהל. קודם כול, נעים להכיר.</p>
+<form id="nameForm"><div><label class="big1" for="nameIn">איך קוראים לך?</label><input id="nameIn" maxlength="20" autocomplete="off" required></div>
+<fieldset><legend>איך לפנות אליך?</legend><div class="pick"><label><input type="radio" name="g" id="gm" value="m" checked> אתה</label><label><input type="radio" name="g" id="gf" value="f"> את</label></div></fieldset>
+<button class="go">יאללה, מתחילים</button></form>
+<div id="who" hidden><h3>כבר שיחקת כאן?</h3><div class="btns" id="whoList"></div></div></div>
+</main>
+<div id="hud"><div class="wrap"><span>§, <b id="hTitle">מתחיל</b></span><span><b id="hPts">0</b> נקודות</span><div id="bar" role="img" aria-label="התקדמות לתואר הבא"><i style="width:0"></i></div><button id="toMap">למפה</button></div></div>
 
 <main id="map">
 <style>
@@ -42,7 +59,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .hero svg{display:block;width:100%;height:clamp(230px,36vw,400px)}
 .hero text{font:700 17px Heebo,Arial;text-anchor:middle}
 </style>
-<section class="hero"><div class="wrap"><h1>יאיר בבורסה</h1><p>היי יאיר! המסלול שלך נראה כמו גרף אמיתי: עולה, נופל, וממשיך. 11 תחנות, תגים ותארים בדרך, ותיק של 1,000 ₪ לנהל.</p><button class="go" id="start">מתחילים</button></div>
+<section class="hero"><div class="wrap"><h1>§ בבורסה</h1><p>היי §! המסלול שלך נראה כמו גרף אמיתי: עולה, נופל, וממשיך. 11 תחנות, תגים ותארים בדרך, ותיק של 1,000 ₪ לנהל.</p><button class="go" id="start">מתחילים</button></div>
 <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="גרף עולה עם ירידה חדה באמצע, ועליו 11 התחנות">
 <path d="M0 100H1200M0 200H1200M0 300H1200" stroke="#0d433a" stroke-width="2"/>
 <path d="M0 372 L70 350 150 318 205 330 260 288 310 298 365 246 420 258 470 206 520 218 580 160 612 176 650 300 690 286 730 322 790 262 830 274 890 206 945 220 1000 150 1050 164 1120 92 1200 60V400H0Z" fill="#0d433a"/>
@@ -63,7 +80,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 #ranks{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 34px;list-style:none}#ranks li{border:1px solid var(--line);border-radius:99px;padding:3px 14px}#ranks .now{background:var(--acc);color:var(--deep);border-color:var(--acc);font-weight:700}
 </style>
 <section class="wrap" id="mapBody"><h2>מפת התחנות</h2><ol id="stations"></ol><h2>התגים שלך</h2><div id="badges"></div><h2>התארים</h2><ul id="ranks"></ul>
-<div id="resetBox"><button id="cert" hidden>לתעודה שלי</button> <button id="reset">להתחיל הכול מחדש</button> <span id="sure" hidden>למחוק את כל הנקודות? <button id="yes">כן, למחוק</button> <button id="no">לא</button></span></div></section>
+<div id="resetBox"><button id="swap">להחליף שחקן</button> <button id="cert" hidden>לתעודה שלי</button> <button id="reset">להתחיל הכול מחדש</button> <span id="sure" hidden>למחוק את כל הנקודות? <button id="yes">כן, למחוק</button> <button id="no">לא</button></span></div></section>
 </main>
 
 <main id="play" hidden>
@@ -102,6 +119,9 @@ table{border-collapse:collapse;width:100%;max-width:680px;margin:14px 0}th,td{pa
 .asset{background:var(--deep);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.asset p{font-size:15px;line-height:1.45;margin:0;flex:1;color:var(--mut)}.asset p b{color:var(--ink)}
 .asset .btns{margin:6px 0 0;gap:8px}.asset .btns button{padding:4px 8px;flex:1 0 auto;white-space:nowrap;font-size:16px}
 #news{font-size:18px;padding:14px 18px;background:var(--ink);color:var(--deep);border-radius:12px;margin:14px 0;font-weight:500}#news.crash{background:var(--red);font-weight:700}
+.purse{display:flex;gap:12px;margin-top:14px}.purse div{flex:1;background:var(--deep);border-radius:12px;padding:12px 16px}.purse span{display:block;font-size:15px;color:var(--mut)}.purse b{font-size:27px;line-height:1.2}#left{color:var(--acc)}
+.split{height:8px;border-radius:9px;background:var(--mut);overflow:hidden;margin:10px 0}.split i{display:block;height:100%;background:var(--acc)}
+.qty{display:flex;gap:8px}.qty button{width:48px;padding:0;font-size:22px}.qty input{flex:1;width:60px;min-height:46px;text-align:center;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.sum{font-size:16px;line-height:1.6}#did{font-weight:500;min-height:1.6em;margin:0}
 .key{font-size:15px}.key i{display:inline-block;width:22px;height:5px;vertical-align:middle;margin-inline:0 6px}
 </style>
 <div class="wrap"><h2>הסימולטור: 1,000 ₪ שלך</h2><div id="simBody"></div></div>
@@ -112,8 +132,17 @@ table{border-collapse:collapse;width:100%;max-width:680px;margin:14px 0}th,td{pa
 const $=i=>document.getElementById(i), nf=x=>Math.round(x).toLocaleString('en-US');
 const sh=x=>`<bdi dir="rtl">${nf(x)} ₪</bdi>`;
 const pc=(x,plain)=>{const v=Math.round(x*10)/10;return `<bdi dir="ltr"${plain?'':` class="${v<0?'down':'up'}"`}>${v>0&&!plain?'+':v<0?'−':''}${Math.abs(v)}%</bdi>`};
-const KEY='yair-borsa-1';
-let S={ans:{},done:{},steps:{},simPts:0,sim:null,view:'map'};
+const KEY='yair-borsa-1',KEY2='borsa-players-1';// הראשון: שמירה ישנה, לפני שהיו שמות
+const fresh=()=>({ans:{},done:{},steps:{},simPts:0,sim:null,view:'map',name:'',g:'m'});
+let S=fresh(),DB={cur:'',u:{}},old=null;
+
+/* ---------- פנייה לפי שם ולפי את/אתה. בטקסטים כותבים § במקום השם, ולשון זכר ---------- */
+const FEM=[['לא מצליח להסביר','לא מצליחה להסביר'],['תחלק 1,000','תחלקי 1,000'],['אם תמכור','אם תמכרי'],['במשפט, תעצור','במשפט, תעצרי'],['אתה לא צריך','את לא צריכה'],['אתה לא תלוי','את לא תלויה'],['היית תלוי ','היית תלויה '],['אתה כבר מכיר','את כבר מכירה'],['אתה חושב','את חושבת'],['אתה נמצא','את נמצאת'],['אתה מוסיף','את מוסיפה'],['אתה מקבל','את מקבלת'],['אתה רק מתחיל','את רק מתחילה'],['אתה עכשיו המנהל','את עכשיו המנהלת'],['זוכר שהמחיר','זוכרת שהמחיר'],['שים לב','שימי לב'],['שותף בחברה','שותפה בחברה'],['מבין מחירים','מבינה מחירים'],['איש המדדים','אשת המדדים'],['בלש הגרפים','בלשית הגרפים'],['בודק לעומק','בודקת לעומק'],['לא נבהל מנפילות','לא נבהלת מנפילות'],['חכם בסיכונים','חכמה בסיכונים'],['אלוף המבחן','אלופת המבחן'],['אלוף השוק','אלופת השוק'],['חוקר שוק','חוקרת שוק'],['אנליסט צעיר','אנליסטית צעירה'],['קורא גרפים','קוראת גרפים'],['מנהל תיק','מנהלת תיק'],['להישאר רגוע','להישאר רגועה']];
+const VERB={תמשיך:'תמשיכי',תשמע:'תשמעי',דמיין:'דמייני',בוא:'בואי',תזיז:'תזיזי',תראה:'תראי',תקנה:'תקני',תבחר:'תבחרי',תריץ:'תריצי',תנחש:'תנחשי',תמצא:'תמצאי',תפסיד:'תפסידי',תצטרך:'תצטרכי',תענה:'תעני',תנסה:'תנסי',תשקיע:'תשקיעי',תשווה:'תשווי',תשחק:'תשחקי',תשנה:'תשני',תקבע:'תקבעי',תחפש:'תחפשי',תקבל:'תקבלי',תגדיל:'תגדילי',תדע:'תדעי',תלחץ:'תלחצי',תחשב:'תחשבי',תחשוב:'תחשבי',תסתכל:'תסתכלי',תיזכר:'תיזכרי',תחליף:'תחליפי',תחסיר:'תחסירי',תחקור:'תחקרי'};
+const say=t=>{if(S.g==='f'){for(const[a,b]of FEM)t=t.replaceAll(a,b);t=t.replace(/^מתחיל(?= \(|$)/,'מתחילה').replace(/(?<![א-ת])([וש]|כש)?אתה(?![א-ת])/g,'$1את').replace(/(?<![א-ת])([וש])?([א-ת]+)(?![א-ת])/g,(m,p='',w)=>VERB[p+w]||(VERB[w]?p+VERB[w]:m))}return t.replaceAll('§',()=>S.name)};
+const SRC=new WeakMap();
+const fix=root=>{const f=n=>{if(n.parentElement?.closest('[data-raw],script,style'))return;const o=SRC.get(n)??n.data,x=say(o);SRC.set(n,o);if(n.data!==x)n.data=x};if(root.nodeType===3)return f(root);const w=document.createTreeWalker(root,4);while(w.nextNode())f(w.currentNode)};
+const nameObs=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.isConnected&&fix(n))));nameObs.observe(document.body,{childList:true,subtree:true});
 
 /* ---------- תגים ---------- */
 const BADGE={s1:['שותף בחברה','M30 14A16 16 0 1 0 46 30H30ZM35 9A16 16 0 0 1 51 25H35Z'],s2:['מבין מחירים','M12 40 24 28 32 35 48 17M38 17H48V27'],s3:['מאסטר אחוזים','M44 16 16 44M21 16a5 5 0 1 0 .1 0M39 34a5 5 0 1 0 .1 0'],s4:['איש המדדים','M13 45V33H20V45ZM26.500 45V23H33.500V45ZM40 45V14H47V45Z'],s5:['בלש הגרפים','M26 13a13 13 0 1 0 .1 0M36 36 47 47M19 28 24 23 28 27 33 21'],s6:['בודק לעומק','M17 13H43V48H17ZM23 23 26 26 31 20M23 36 26 39 31 33M35 24H38M35 37H38'],s7:['לא נבהל מנפילות','M12 17 23 25 28 22 36 42 48 34'],s8:['חכם בסיכונים','M30 11 47 17V30C47 40 39 46 30 50 21 46 13 40 13 30V17ZM22 30 28 36 39 24'],s9:['בונה תוכנית','M13 47H22V38H31V29H40V20H49'],calm:['קור רוח','M12 30H21L26 20 33 40 38 30H48'],mix:['תיק מפוזר','M14 14H27V27H14ZM33 14H46V27H33ZM14 33H27V46H14ZM33 33H46V46H33Z'],s11:['אלוף המבחן','M20 12H40V25C40 33 36 37 30 37 24 37 20 33 20 25ZM30 37V46M21 47H39M20 17H12C12 25 15 28 20 28M40 17H48C48 25 45 28 40 28']};
@@ -139,7 +168,7 @@ const COMP=`<table><thead><tr><th scope="col">חברה</th><th scope="col">רו�
 /* ---------- תוכן התחנות ---------- */
 const ST=[
 {id:'s1',name:'מה זו בכלל מנייה?',d:'חברה, בעלים, ואיך קונים חתיכה קטנה ממנה',steps:[
- {t:'פיצרייה שרוצה לגדול',h:`<p>יאיר, דמיין שלנועה יש פיצרייה מצליחה. היא רוצה לפתוח עוד סניף, ובשביל זה חסר לה הרבה כסף.</p><p>יש לה רעיון: היא תחלק את הפיצרייה ל-100 חלקים שווים, ותמכור חלק מהם. מי שקונה חלק נותן לה כסף, ובתמורה הוא הופך ל<b>שותף</b>.</p><p>כל חלק כזה נקרא <b>מנייה</b>.</p>`},
+ {t:'פיצרייה שרוצה לגדול',h:`<p>§, דמיין שלנועה יש פיצרייה מצליחה. היא רוצה לפתוח עוד סניף, ובשביל זה חסר לה הרבה כסף.</p><p>יש לה רעיון: היא תחלק את הפיצרייה ל-100 חלקים שווים, ותמכור חלק מהם. מי שקונה חלק נותן לה כסף, ובתמורה הוא הופך ל<b>שותף</b>.</p><p>כל חלק כזה נקרא <b>מנייה</b>.</p>`},
  {t:'תקנה חלק בפיצרייה',h:`<p>הפיצרייה שווה 10,000 ₪ ומחולקת ל-100 מניות. תזיז ותראה מה קורה.</p><div class="tool two"><div>${grid}</div><div><label for="r1">כמה מניות אתה קונה?</label><input type="range" id="r1" min="0" max="100" value="5"><p class="out" id="o1"></p></div></div>`,w(){const f=()=>{const n=+$('r1').value;fill($('step'),n);$('o1').innerHTML=`${n} מניות עולות ${sh(n*100)}.<br>אתה הבעלים של ${pc(n,1)} מהפיצרייה.<br>אם היא מחלקת לבעלים 2,000 ₪ מהרווח, אתה מקבל ${sh(n*20)}.`};$('r1').oninput=f;f()}},
  {q:'קנית מנייה אחת של הפיצרייה. מה זה אומר?',o:['הלווית לנועה כסף והיא חייבת להחזיר לך','אתה בעלים של חלק קטן מהפיצרייה','מגיעה לך פיצה חינם כל שבוע','אתה עכשיו המנהל של הפיצרייה'],c:1,k:'תחשוב: נועה חילקה את הפיצרייה עצמה לחלקים. מה קיבלת ביד?',e:'מנייה היא חלק מהבעלות על חברה. זו לא הלוואה, ונועה לא חייבת להחזיר לך את הכסף.'},
  {t:'איך מרוויחים ממנייה?',h:`<p>יש שתי דרכים:</p><ul><li><b>המחיר עולה.</b> קנית מנייה ב-100 ₪, ואחרי שנה מישהו מוכן לקנות אותה ממך ב-130 ₪. אם תמכור, הרווחת 30 ₪.</li><li><b>החברה מחלקת רווחים.</b> לפעמים חברה נותנת לבעלי המניות חלק מהרווח. קוראים לזה <b>דיבידנד</b>. לא כל חברה עושה את זה.</li></ul><p>ויש גם צד שני: אם הפיצרייה מסתבכת, המנייה יכולה לרדת. קנית ב-100 ₪, ועכשיו מוכנים לשלם עליה רק 60 ₪.</p>`},
@@ -159,7 +188,7 @@ const ST=[
  {q:'חבר אומר לך: "המנייה הזאת עולה רק 2 ₪, היא ממש מציאה!" מה תענה לו?',o:['צודק, מנייה זולה תמיד עולה','המחיר לבד לא מספיק. צריך לבדוק כמה מניות יש ואיך החברה','עדיף מנייה של 500 ₪, היא בטוחה יותר','מניות של 2 ₪ תמיד מפסידות'],c:1,k:'תחשוב על גלידוש וגלגלון.',e:'מחיר נמוך של מנייה לא אומר שהיא מציאה, ומחיר גבוה לא אומר שהיא טובה. בודקים את החברה עצמה.'}
 ]},
 {id:'s3',name:'אחוזים בלי כאב ראש',d:'השפה שבה מדברים בבורסה, מתחילים מבדיקה קצרה',steps:[
- {t:'קודם בודקים איפה אתה',h:`<p>יאיר, בבורסה כמעט הכול נמדד באחוזים. לפני שמתחילים, 4 שאלות קצרות. הן <b>לא על נקודות</b>. לפי התשובות הלומדה תחליט אם להתחיל מההתחלה או לקפוץ קדימה.</p>`},
+ {t:'קודם בודקים איפה אתה',h:`<p>§, בבורסה כמעט הכול נמדד באחוזים. לפני שמתחילים, 4 שאלות קצרות. הן <b>לא על נקודות</b>. לפי התשובות הלומדה תחליט אם להתחיל מההתחלה או לקפוץ קדימה.</p>`},
  {dg:1,q:'כמה זה 50% מתוך 80?',n:40,e:'50% זה חצי, וחצי מ-80 הוא 40.'},
  {dg:1,q:'כמה זה 10% מתוך 200?',n:20,e:'10% זה עשירית, ועשירית מ-200 היא 20.'},
  {dg:1,q:'כמה זה 25% מתוך 400?',n:100,e:'25% זה רבע, ורבע מ-400 הוא 100.'},
@@ -175,7 +204,7 @@ const ST=[
  {q:'מנייה ירדה מ-100 ₪ ל-50 ₪. בכמה אחוזים היא צריכה לעלות כדי לחזור ל-100 ₪?',n:100,k:'היא צריכה לעלות 50 ₪. כמה זה מתוך המחיר שלה עכשיו?',e:'מ-50 ל-100 זו עלייה של 50 ₪ מתוך 50 ₪, כלומר 100%. לכן אחרי ירידה גדולה קשה יותר לחזור.'}
 ]},
 {id:'s4',name:'מה זה מדד?',d:'סל של הרבה חברות יחד, ולמה הוא רגוע יותר ממנייה אחת',steps:[
- {t:'הבעיה עם מנייה אחת',h:`<p>יאיר, נגיד ששמת את כל הכסף על חברה אחת. אם היא מצליחה, מעולה. אבל אם המנהל טועה, או שמתחרה מנצח אותה, כל הכסף שלך נפגע.</p><p>אז אנשים חשבו על רעיון: במקום לנחש איזו חברה תנצח, קונים <b>חתיכה קטנה מהרבה חברות יחד</b>.</p><p>רשימה כזו של חברות, עם מספר אחד שמראה איך כולן זזות ביחד, נקראת <b>מדד</b>.</p>`},
+ {t:'הבעיה עם מנייה אחת',h:`<p>§, נגיד ששמת את כל הכסף על חברה אחת. אם היא מצליחה, מעולה. אבל אם המנהל טועה, או שמתחרה מנצח אותה, כל הכסף שלך נפגע.</p><p>אז אנשים חשבו על רעיון: במקום לנחש איזו חברה תנצח, קונים <b>חתיכה קטנה מהרבה חברות יחד</b>.</p><p>רשימה כזו של חברות, עם מספר אחד שמראה איך כולן זזות ביחד, נקראת <b>מדד</b>.</p>`},
  {t:'חברה אחת מול סל שלם',h:`<p>לפניך 10 חברות מומצאות. תבחר אחת, ואז תריץ כמה שנים. מי קופץ יותר: החברה שלך או המדד?</p><div class="tool"><div class="btns" id="pk"></div><div class="btns"><button class="go" id="yr">להריץ שנה</button></div><div id="yb"></div><p class="out" id="yo" aria-live="polite"></p></div><p>בסל הזה לכל חברה יש משקל שווה. בהרבה מדדים אמיתיים, חברות גדולות משפיעות יותר.</p>`,w(){let c=0,r=null,H=[];const f=()=>{$('pk').innerHTML=[...Array(10)].map((_,i)=>`<button data-c="${i}" class="${i===c?'sel':''}" aria-pressed="${i===c}" aria-label="חברה ${i+1}">${i+1}</button>`).join('');$('pk').querySelectorAll('button').forEach(b=>b.onclick=()=>{c=+b.dataset.c;H=[];r=null;f()});
   $('yb').innerHTML=r?r.map((x,i)=>row(i===c?`חברה ${i+1} (שלך)`:`חברה ${i+1}`,x,i===c)).join('')+row('המדד',avg(r),true):'';
   if(H.length){const a=H.map(x=>x[0]),b=H.map(x=>x[1]);$('yo').innerHTML=`עברו ${H.length} שנים. החברה שלך זזה בין ${pc(Math.min(...a))} ל־${pc(Math.max(...a))}, והמדד בין ${pc(Math.min(...b))} ל־${pc(Math.max(...b))}.`}else $('yo').textContent='בחרת בחברה '+(c+1)+'.'};
@@ -210,7 +239,7 @@ const ST=[
  {q:'למה למתחילים פשוט יותר להתחיל ממדד רחב מאשר לבחור מנייה אחת?',o:['כי מדד לא יכול לרדת','כי לא צריך לנחש איזו חברה מתוך מאות תצליח','כי מדד תמיד מרוויח יותר מכל מנייה','כי במדד אין מה להבין בכלל'],c:1,k:'כמה חברות צריך לבדוק לעומק בכל אחת מהאפשרויות?',e:'במדד רחב אתה לא תלוי בניחוש אחד. עדיין צריך להבין מה יש בסל, ולזכור שגם הוא יכול לרדת.'}
 ]},
 {id:'s7',name:'כשהבורסה נופלת',d:'ציפיות, פחד ונפילות שאף אחד לא ראה מראש',steps:[
- {t:'המחיר הוא ציפייה',h:`<p>יאיר, זוכר שהמחיר מראה מה אנשים מצפים שיקרה? בוא נשחק עם זה. תקבע לכמה רווח ציפו, וכמה היה באמת.</p><div class="tool"><label for="e1">המשקיעים ציפו לרווח של</label><input type="range" id="e1" min="10" max="200" step="10" value="150"><label for="e2">הרווח באמת</label><input type="range" id="e2" min="10" max="200" step="10" value="100"><p class="out" id="eo"></p></div><p>זה מודל פשוט. במציאות יש עוד הרבה סיבות, והתגובה לא תמיד הגיונית.</p>`,w(){const f=()=>{const a=+$('e1').value,b=+$('e2').value;$('eo').innerHTML=`ציפו ל־${a} מיליון, והגיעו ${b} מיליון.<br>${b>a?'<span class="up">הפתעה טובה.</span> הרבה ירצו לקנות, והמחיר כנראה יעלה.':b<a?'<span class="down">אכזבה.</span> החברה הרוויחה, ובכל זאת המחיר כנראה יירד.':'בדיוק כמו שציפו. אין הפתעה, אז אולי כמעט לא יזוז.'}`};$('e1').oninput=$('e2').oninput=f;f()}},
+ {t:'המחיר הוא ציפייה',h:`<p>§, זוכר שהמחיר מראה מה אנשים מצפים שיקרה? בוא נשחק עם זה. תקבע לכמה רווח ציפו, וכמה היה באמת.</p><div class="tool"><label for="e1">המשקיעים ציפו לרווח של</label><input type="range" id="e1" min="10" max="200" step="10" value="150"><label for="e2">הרווח באמת</label><input type="range" id="e2" min="10" max="200" step="10" value="100"><p class="out" id="eo"></p></div><p>זה מודל פשוט. במציאות יש עוד הרבה סיבות, והתגובה לא תמיד הגיונית.</p>`,w(){const f=()=>{const a=+$('e1').value,b=+$('e2').value;$('eo').innerHTML=`ציפו ל־${a} מיליון, והגיעו ${b} מיליון.<br>${b>a?'<span class="up">הפתעה טובה.</span> הרבה ירצו לקנות, והמחיר כנראה יעלה.':b<a?'<span class="down">אכזבה.</span> החברה הרוויחה, ובכל זאת המחיר כנראה יירד.':'בדיוק כמו שציפו. אין הפתעה, אז אולי כמעט לא יזוז.'}`};$('e1').oninput=$('e2').oninput=f;f()}},
  {q:'ציפו שחברה תרוויח 100 מיליון, והיא הרוויחה 90 מיליון. מה כנראה יקרה למחיר המנייה?',o:['יעלה, כי היא הרוויחה המון','יירד, כי ציפו ליותר','לא יזוז, כי רווח זה תמיד טוב','החברה תיסגר'],c:1,k:'תשווה בין מה שקרה לבין מה שציפו.',e:'90 מיליון זה הרבה כסף, אבל פחות ממה שכולם ציפו. האכזבה גורמת לחלק מהם למכור.'},
  {t:'איך פחד הופך לנפילה',h:`<div class="flow"><span>המשקיעים משנים את דעתם על העתיד</span><span>חלק מוכרים, והמחיר יורד</span><span>אחרים רואים ירידה ונבהלים</span><span>גם הם מוכרים, והמחיר יורד עוד</span></div><p>זה יכול לקרות לחברה אחת, לתחום שלם או לכל הבורסה. ולפעמים זה מתחיל <b>ביום רגיל לגמרי</b>.</p><p>אחרי נפילה, לפעמים השוק מתאושש מהר, לפעמים זה לוקח שנים, ויש מניות שלא חוזרות אף פעם.</p>`},
  {t:'אתה חושב שתדע מראש?',h:`<p>בוא נבדוק. תנחש 10 פעמים אם המדד המומצא יעלה או יירד מחר.</p><div class="tool"><div id="g6"></div><div class="btns"><button id="gu" class="go">יעלה</button><button id="gd" class="go">יירד</button></div><p class="out" id="gg" aria-live="polite">עוד לא ניחשת.</p></div>`,w(){let d=[100],ok=0,n=0;const f=()=>$('g6').innerHTML=chart([{d:d.length>1?d:[100,100],c:'var(--acc)'}],{n:11,a:'היום',b:'יום 10'});const go=u=>{n++;const fall=Math.random()<.09,c=fall?-9-Math.random()*5:(Math.random()<.5?-1:1)*(.3+Math.random()*2);d.push(d.at(-1)*(1+c/100));if(u===(c>0))ok++;$('gg').innerHTML=`${fall?'נפילה פתאומית! ':''}המדד זז ${pc(c)}. צדקת ${ok} מתוך ${n}.${n===10?' ככה זה נראה כשמנחשים: לפעמים יש מזל, אבל אין שיטה.':''}`;if(n===10)$('gu').disabled=$('gd').disabled=true;f()};$('gu').onclick=()=>go(true);$('gd').onclick=()=>go(false);f()}},
@@ -230,7 +259,7 @@ const ST=[
  {q:'איזה משפט נכון?',o:['סיכון גבוה מבטיח רווח גבוה','סיכון גבוה הוא אפשרות לרווח גבוה וגם להפסד גדול','השקעה רגועה אף פעם לא יורדת','אפשר להרוויח הרבה בלי שום סיכון'],c:1,k:'תחפש את המשפט בלי הבטחות מוגזמות.',e:'סיכון עובד לשני הכיוונים. לכן שמים בדברים מסוכנים רק סכום קטן שאפשר להפסיד.'}
 ]},
 {id:'s9',name:'איך מתחילים נכון',d:'קודם מדדים רחבים וותיקים, ורק אחר כך קצת סיכון',steps:[
- {t:'סולם המשקיע',h:`<div class="flow"><span><b>1. כסף בצד.</b> קודם שומרים כסף לדברים שצריך בקרוב.</span><span><b>2. מדד רחב וותיק.</b> רוב הכסף הולך לסל של הרבה חברות גדולות.</span><span><b>3. סבלנות.</b> מוסיפים לאט ונותנים לזה שנים.</span><span><b>4. קצת סיכון.</b> רק אחרי שהצטבר סכום, ורק חלק קטן ממנו.</span></div><p>למה בסדר הזה? כי בהתחלה עוד לומדים, וטעות אחת במנייה מסוכנת יכולה למחוק את הכול.</p><p>וכמובן, עם כסף אמיתי מחליטים ביחד עם אמא ואבא.</p>`},
+ {t:'סולם המשקיע',h:`<div class="flow"><span><b>1. כסף בצד.</b> קודם שומרים כסף לדברים שצריך בקרוב.</span><span><b>2. מדד רחב וותיק.</b> רוב הכסף הולך לסל של הרבה חברות גדולות.</span><span><b>3. סבלנות.</b> מוסיפים לאט ונותנים לזה שנים.</span><span><b>4. קצת סיכון.</b> רק אחרי שהצטבר סכום, ורק חלק קטן ממנו.</span></div><p>למה בסדר הזה? כי בהתחלה עוד לומדים, וטעות אחת במנייה מסוכנת יכולה למחוק את הכול.</p><p>וכמובן, עם כסף אמיתי מחליטים ביחד עם ההורים.</p>`},
  {q:'חסכת 1,000 ₪ שלא תצטרך בשנים הקרובות, ואתה רק מתחיל. מה מתאים לסולם שלמדנו?',o:['להשקיע הכול בחברה צעירה שאולי תצליח','להשקיע במדד רחב וותיק','לחלק בין שתי מניות שחבר המליץ עליהן','לחכות ליום שבו בטוח שהשוק יעלה'],c:1,k:'באיזה שלב בסולם אתה נמצא?',e:'מתחילים מבסיס רחב. גם הוא יכול לרדת, אבל הוא לא תלוי בחברה אחת.'},
  {t:'כמה סיכון נכנס לתיק?',h:`<p>תחלק 1,000 ₪ בין מדד רחב לבין מנייה מסוכנת, ותראה מה קורה בשנה טובה ובשנה רעה. המספרים מומצאים לשם הדוגמה.</p><div class="tool"><label for="rk">כמה ₪ במנייה המסוכנת?</label><input type="range" id="rk" min="0" max="1000" step="50" value="100"><div id="rb2"></div><p class="out" id="ro"></p></div>`,w(){const f=()=>{const r=+$('rk').value,m=1000-r,g=m*1.12+r*1.6,b=m*.75+r*.2;$('rb2').innerHTML=row('שנה טובה',(g/1000-1)*100,true)+row('שנה רעה',(b/1000-1)*100,true);$('ro').innerHTML=`${sh(m)} במדד ו־${sh(r)} במנייה.<br>שנה טובה: ${sh(g)}. שנה רעה: ${sh(b)}.`};$('rk').oninput=f;f()}},
  {q:'צברת 3,000 ₪ במדד רחב, והחלטת ש-10% מהסכום יכולים ללכת למשהו מסוכן יותר. כמה שקלים זה?',n:300,k:'10% זה עשירית.',e:'עשירית מ-3,000 היא 300 ₪. גם אם הכול יימחק, 2,700 ₪ לא תלויים במנייה הזאת.'},
@@ -241,7 +270,7 @@ const ST=[
 ]},
 {id:'sim',name:'הסימולטור: 1,000 ₪',d:'שוק מומצא, 10 שנים, והפתעות שלא תראה מראש'},
 {id:'s11',name:'מבחן אלוף השוק',d:'10 שאלות מכל התחנות ותעודה עם השם שלך',steps:[
- {t:'המבחן המסכם',h:`<p>יאיר, הגעת לסוף המסלול. לפניך 10 שאלות מכל התחנות. הפעם <b>אין רמזים</b>, ויש ניסיון אחד לכל שאלה. כל תשובה נכונה שווה 20 נקודות.</p><p>בסוף מחכה לך תעודה. בהצלחה!</p>`},
+ {t:'המבחן המסכם',h:`<p>§, הגעת לסוף המסלול. לפניך 10 שאלות מכל התחנות. הפעם <b>אין רמזים</b>, ויש ניסיון אחד לכל שאלה. כל תשובה נכונה שווה 20 נקודות.</p><p>בסוף מחכה לך תעודה. בהצלחה!</p>`},
  {x:1,q:'מה אתה מקבל כשאתה קונה מנייה?',o:['הבטחה לרווח','חלק קטן מהבעלות על חברה','הלוואה מהחברה','מקום עבודה בחברה'],c:1,e:'מנייה היא חלק מהבעלות על חברה.'},
  {x:1,q:'מנייה עולה 25 ₪ ויש 4,000 מניות. כמה שווה החברה? (בשקלים)',n:100000,e:'25 כפול 4,000 הם 100,000 ₪.'},
  {x:1,q:'מנייה ירדה מ-80 ₪ ל-60 ₪. בכמה אחוזים היא ירדה?',n:25,e:'20 לחלק ל-80, כפול 100, הם 25%.'},
@@ -257,11 +286,11 @@ function dgOk(){return ST[2].steps.filter((s,i)=>s.dg&&S.ans['s3-'+i]?.ok).lengt
 
 /* ---------- ניקוד ותצוגה ---------- */
 const pts=()=>Object.values(S.ans).reduce((a,x)=>a+(x.p||0),0)+S.simPts;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{if(!S.name)return;DB.u[S.name]=S;DB.cur=S.name;try{localStorage.setItem(KEY2,JSON.stringify(DB))}catch{}};
 const hud=()=>{const p=pts(),i=RANK.findLastIndex(r=>p>=r[0]),nx=RANK[i+1];$('hTitle').textContent=RANK[i][1];$('hPts').textContent=p;$('bar').firstChild.style.width=(nx?(p-RANK[i][0])/(nx[0]-RANK[i][0])*100:100)+'%';return i};
 let cur=null,si=0;
 const list=()=>cur.steps.map((s,i)=>({...s,i})).filter(s=>!s.if||s.if());
-function show(v,keep){S.view=v;for(const m of['map','play','sim'])$(m).hidden=true;$('toMap').hidden=v==='map';
+function show(v,keep){S.view=v;$('hud').hidden=false;for(const m of['hello','map','play','sim'])$(m).hidden=true;$('toMap').hidden=v==='map';
  if(v==='map'){$('map').hidden=false;drawMap()}else if(v==='sim'){$('sim').hidden=false;drawSim()}
  else{cur=ST.find(s=>s.id===v);$('play').hidden=false;si=S.done[v]&&!keep?0:Math.min(S.steps[v]||0,list().length-1);drawStep()}
  hud();save();if(!keep)scrollTo(0,0)}
@@ -270,15 +299,15 @@ function drawMap(){
  $('badges').innerHTML=Object.entries(BADGE).map(([k,b])=>`<div class="${S.done[k]?'':'off'}">${medal(k)}${b[0]}</div>`).join('');
  const r=hud();$('ranks').innerHTML=RANK.map((x,i)=>`<li class="${i===r?'now':''}">${x[1]} (${x[0]})</li>`).join('');
  const NP=[[70,350],[150,318],[260,288],[365,246],[470,206],[580,160],[650,300],[790,262],[890,206],[1000,150],[1120,92]];$('nodes').innerHTML=NP.map(([x,y],i)=>{const d=S.done[ST[i].id];return`<circle cx="${x}" cy="${y}" r="19" fill="${d?'#d9f26b':'#04231f'}" stroke="${i===6?'#ff8a72':'#d9f26b'}" stroke-width="4"/><text x="${x}" y="${y+6}" fill="${d?'#04231f':'#f2f8ec'}">${i+1}</text>`}).join('');$('cert').hidden=!S.done.s11;
- $('start').textContent=pts()||Object.keys(S.steps).length?'ממשיכים, יאיר':'מתחילים'}
+ $('start').textContent=pts()||Object.keys(S.steps).length?'ממשיכים, §':'מתחילים'}
 function drawStep(){const L=list(),s=L[si],key=cur.id+'-'+s.i;S.steps[cur.id]=si;save();
  $('stName').textContent=`תחנה ${ST.indexOf(cur)+1}: ${cur.name}`;$('dots').innerHTML=L.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
  $('next').parentNode.hidden=false;$('prev').disabled=!si;$('next').textContent=si===L.length-1?'לסיים את התחנה':'הבא';
  if(s.t){$('step').innerHTML=`<h2>${s.t}</h2>${s.h}`;s.w?.();$('next').disabled=false}else drawQ(s,key)}
-const GOOD=['בול, יאיר!','יפה מאוד!','ככה עושים את זה!','מצוין, יאיר!'];
+const GOOD=['בול, §!','יפה מאוד!','ככה עושים את זה!','מצוין, §!'];
 function drawQ(s,key){const a=S.ans[key]||{t:0,w:[]};$('next').disabled=!a.end;
  let fb='';
- if(a.end)fb=a.ok?`<div class="fb good"><b>${GOOD[s.i%4]}${a.p?` ${a.p} נקודות`:''}</b>${s.e}</div>`:`<div class="fb"><b>${s.dg?'לא נורא, בשביל זה בודקים.':'בוא נבין את זה ביחד, יאיר:'}</b>${s.e}</div>`;
+ if(a.end)fb=a.ok?`<div class="fb good"><b>${GOOD[s.i%4]}${a.p?` ${a.p} נקודות`:''}</b>${s.e}</div>`:`<div class="fb"><b>${s.dg?'לא נורא, בשביל זה בודקים.':'בוא נבין את זה ביחד, §:'}</b>${s.e}</div>`;
  else if(a.t)fb=`<div class="fb"><b>עוד לא. הנה רמז:</b>${s.k}</div>`;
  $('step').innerHTML=`<h2>${s.dg?'בדיקה קצרה':'שאלה'}</h2><p style="font-size:20px">${s.q}</p>`+(s.v?`<div>${s.v()}</div>`:'')+(s.o?`<div class="opts">${s.o.map((o,i)=>`<button data-o="${i}" class="${a.end&&i===s.c?'ok':a.w.includes(i)?'bad':''}" ${a.end||a.w.includes(i)?'disabled':''}>${o}</button>`).join('')}</div>`
  :`<form class="num"><input id="ansIn" inputmode="decimal" autocomplete="off" aria-label="התשובה שלך" ${a.end?`disabled value="${a.ok?s.n:a.w.at(-1)}"`:''}><button class="go" ${a.end?'disabled':''}>בדיקה</button></form>`)+`<div aria-live="polite">${fb}</div>`;
@@ -288,16 +317,16 @@ function drawQ(s,key){const a=S.ans[key]||{t:0,w:[]};$('next').disabled=!a.end;
 $('next').onclick=()=>{const L=list();if(si<L.length-1){si++;drawStep();scrollTo(0,0);return}
  S.done[cur.id]=1;S.steps[cur.id]=0;save();hud();const keys=L.filter(s=>s.q&&!s.dg),got=keys.reduce((x,s)=>x+(S.ans[cur.id+'-'+s.i]?.p||0),0),nx=ST[ST.indexOf(cur)+1];
  $('dots').innerHTML='';$('next').parentNode.hidden=true;if(cur.id==='s11'){cert(got,keys.length*20);return}
- $('step').innerHTML=`<h2>כל הכבוד, יאיר! סיימת את התחנה</h2>${medal(cur.id)}<p class="out">קיבלת את התג "${BADGE[cur.id][0]}" ו-${got} נקודות מתוך ${keys.length*20}.</p><div class="btns"><button class="go" id="goN">לתחנה הבאה: ${nx.name}</button></div>`;
+ $('step').innerHTML=`<h2>כל הכבוד, §! סיימת את התחנה</h2>${medal(cur.id)}<p class="out">קיבלת את התג "${BADGE[cur.id][0]}" ו-${got} נקודות מתוך ${keys.length*20}.</p><div class="btns"><button class="go" id="goN">לתחנה הבאה: ${nx.name}</button></div>`;
  $('goN').onclick=()=>show(nx.id);scrollTo(0,0)};
 function cert(got,max){const t=RANK[hud()][1],n=Object.keys(BADGE).filter(k=>S.done[k]).length;$('stName').textContent='התעודה שלך';$('dots').innerHTML='';
- $('step').innerHTML=`<div class="cert">${medal('s11')}<p>תעודת סיום של המסלול "יאיר בבורסה"</p><div class="who">יאיר</div><p style="font-size:22px;font-weight:700">בתואר: ${t}</p><p>${pts()} נקודות, ${n} תגים מתוך ${Object.keys(BADGE).length}, ו-${got} מתוך ${max} במבחן המסכם.</p><p>למדת לקרוא גרף, לחשב אחוזים, לפזר סיכון ולהישאר רגוע גם כשהשוק נופל.</p></div><p>רוצה לשמור? אפשר לצלם מסך ולשלוח לאמא.</p><div class="btns"><button class="go" id="goM">למפה</button></div>`;
+ $('step').innerHTML=`<div class="cert">${medal('s11')}<p>תעודת סיום של המסלול "מתחילים בבורסה"</p><div class="who">§</div><p style="font-size:22px;font-weight:700">בתואר: ${t}</p><p>${pts()} נקודות, ${n} תגים מתוך ${Object.keys(BADGE).length}, ו-${got} מתוך ${max} במבחן המסכם.</p><p>למדת לקרוא גרף, לחשב אחוזים, לפזר סיכון ולהישאר רגוע גם כשהשוק נופל.</p></div><p>רוצה לשמור? אפשר לצלם את המסך.</p><div class="btns"><button class="go" id="goM">למפה</button></div>`;
  $('next').parentNode.hidden=true;$('goM').onclick=()=>show('map');scrollTo(0,0)}
 $('cert').onclick=()=>{show('s11');const k=cur.steps.map((q,i)=>q.x?S.ans['s11-'+i]?.p||0:0);cert(k.reduce((a,b)=>a+b,0),200)};
 $('prev').onclick=()=>{si--;drawStep();scrollTo(0,0)};
 $('toMap').onclick=()=>show('map');$('stations').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&!b.disabled)show(b.dataset.s)};
 $('start').onclick=()=>show((ST.find(s=>!S.done[s.id])||ST[0]).id);
-$('reset').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;$('yes').onclick=()=>{S={ans:{},done:{},steps:{},simPts:0,sim:null,view:'map'};$('sure').hidden=true;show('map')};
+$('reset').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;$('yes').onclick=()=>{S={...fresh(),name:S.name,g:S.g};$('sure').hidden=true;show('map')};
 
 /* ---------- הסימולטור ---------- */
 const T=20,AS=[['מדד 100 הגדולות','סל של 100 חברות גדולות וותיקות. אם אחת נופלת, יש עוד 99.','סיכון בינוני'],['אור לכולם','חברת חשמל ותיקה. לא מרגשת, זזה לאט יחסית.','סיכון בינוני'],['פיקסל גיימס','חברת משחקי מחשב. משחק מצליח מקפיץ אותה, כישלון מפיל.','סיכון גבוה'],['רובו־סטארט','חברה צעירה שבונה רובוטים. אולי תצליח בענק, ואולי תיסגר.','סיכון גבוה מאוד']];
@@ -308,31 +337,47 @@ function gen(){const R=Math.random,g=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(
  const px=[[100,100,100,100]],news=['השוק נפתח. במה תשקיע?'];let dead=false;
  for(let t=1;t<=T;t++){const cr=cs.includes(t),m=cr?-(.18+.14*R()):.035+.055*g()+(rec&&cs.some(c=>t>c&&t<=c+4)?.04:0),k=1+Math.floor(R()*3),sg=R()<.55?1:-1;
   const r=[m,.001+.65*m+.08*g(),1.25*m+.1*g(),1.4*m+.18*g()];if(!cr)r[k]+=sg*[0,.05,.14,.22][k]*(.6+R()*.8);
-  const p=px[t-1].map((v,i)=>v*(1+cl(r[i],-.8,1.2)));let n=cr?CR[t%2]:NEWS[sg>0?'up':'dn'][Math.floor(R()*3)].replace('{c}',AS[k][0]);
+  const p=px[t-1].map((v,i)=>Math.max(1,Math.round(v*(1+cl(r[i],-.8,1.2)))));let n=cr?CR[t%2]:NEWS[sg>0?'up':'dn'][Math.floor(R()*3)].replace('{c}',AS[k][0]);
   if(!cr&&k===3&&dead)n='שקט יחסית בבורסה. לא קרה משהו מיוחד.';
   if(!cr&&!dead&&t>5&&R()<.015){dead=true;n='רובו־סטארט נסגרה. מי שהחזיק את המנייה איבד את מה ששם בה.'}
   if(dead)p[3]=0;else if(!cr&&(r[k]>0)!==(sg>0))n='יום מסחר מעורב: חלק מהמניות עלו וחלק ירדו.'.replace('יום מסחר','תקופה').replace('מעורב','מעורבת');
   px.push(p);news.push(n)}
- return{t:0,cash:1000,u:[0,0,0,0],px,news,cs,hist:[1000],panic:false,held:false,mix:0,trades:0}}
+ return{v:2,q:[1,1,1,1],msg:'',t:0,cash:1000,u:[0,0,0,0],px,news,cs,hist:[1000],panic:false,held:false,mix:0,trades:0}}
 window.__gen=gen;
 const val=G=>G.cash+G.u.reduce((a,u,i)=>a+u*G.px[G.t][i],0);
 function drawSim(){if(!S.sim)S.sim=gen();const G=S.sim,v=val(G),P=G.px[G.t],end=G.t===T,cr=G.cs.includes(G.t),prev=G.hist.at(-2),idx=G.px.slice(0,G.t+1).map(p=>10*p[0]);
  const D=G.hist.length>1?G.hist:[1000,1000],I=idx.length>1?idx:[1000,1000];
- let h=`<p>${G.t?'':'יאיר, קיבלת 1,000 ₪ של משחק. '}כל תור הוא חצי שנה, ובסך הכול 10 שנים. החברות והמחירים מומצאים ומשתנים בכל משחק. כאן אפשר לקנות גם חלק ממנייה.</p><div class="two"><div><div class="big" id="total">${sh(v)}</div><p>${G.t?`בתור האחרון ${pc((v/prev-1)*100)}, מההתחלה ${pc((v/1000-1)*100)}`:'עוד לא השקעת כלום'}<br>במזומן: <b>${sh(G.cash)}</b></p></div><div>${chart([{d:I,c:'var(--ink)',w:3,dash:1},{d:D,c:'var(--red)'}],{n:T+1,a:'התחלה',b:'\u200f10 שנים',label:'שווי התיק שלך לעומת השקעה של הכול במדד'})}<div class="key"><i style="background:var(--red)"></i>התיק שלך &nbsp; <i style="background:var(--ink)"></i>אם הכול היה במדד</div></div></div>`;
+ let h=`<p>${G.t?'':'§, קיבלת 1,000 ₪ של משחק. '}כל תור הוא חצי שנה, ובסך הכול 10 שנים. החברות והמחירים מומצאים ומשתנים בכל משחק. קונים ומוכרים ביחידות שלמות.</p><div class="two"><div><div class="big" id="total">${sh(v)}</div><p>${G.t?`בתור האחרון ${pc((v/prev-1)*100)}, מההתחלה ${pc((v/1000-1)*100)}`:'השווי הכולל של התיק'}</p><div class="purse"><div><span>נשאר לך להשקיע</span><b id="left">${sh(G.cash)}</b></div><div><span>מושקע עכשיו</span><b>${sh(v-G.cash)}</b></div></div><div class="split" aria-hidden="true"><i style="width:${v?G.cash/v*100:0}%"></i></div></div><div>${chart([{d:I,c:'var(--ink)',w:3,dash:1},{d:D,c:'var(--red)'}],{n:T+1,a:'התחלה',b:'\u200f10 שנים',label:'שווי התיק שלך לעומת השקעה של הכול במדד'})}<div class="key"><i style="background:var(--red)"></i>התיק שלך &nbsp; <i style="background:var(--ink)"></i>אם הכול היה במדד</div></div></div>`;
  if(end){let dd=0,mx=0;G.hist.forEach(x=>{mx=Math.max(mx,x);dd=Math.max(dd,mx?1-x/mx:0)});const inv=G.trades>0,calm=G.held&&!G.panic,mix=G.mix>=10,p=inv?40+(calm?30:0)+(mix?30:0):0;
   if(inv){S.done.sim=1;if(calm)S.done.calm=1;if(mix)S.done.mix=1;S.simPts=Math.max(S.simPts,p);save();hud()}
   h+=`<div class="tool"><h3>עברו 10 שנים. מה קרה?</h3><ul><li>התחלת עם 1,000 ₪ וסיימת עם ${sh(v)} (${pc((v/1000-1)*100)}).</li><li>אם הכול היה במדד: ${sh(idx.at(-1))}.</li><li>הירידה הכי גדולה של התיק מהשיא: ${pc(-dd*100)}.</li><li>${!G.held?'בזמן הנפילה לא החזקת השקעות.':calm?'לא מכרת מיד אחרי נפילה. זה קור רוח!':'מכרת מיד אחרי נפילה. הרבה אנשים עושים את זה מפחד, ואז מפספסים אם השוק עולה חזרה.'}</li><li>${mix?'רוב הזמן הכסף היה מפוזר, במדד או בכמה השקעות.':'רוב הזמן הכסף לא היה מפוזר, אז היית תלוי במעט חברות או נשארת במזומן.'}</li></ul><p><b>${inv?`קיבלת ${p} נקודות מתוך 100.`:'הפעם לא השקעת, אז אין נקודות. תנסה שוב?'}</b> הנקודות הן על החלטות טובות ולא על כמה הרווחת, כי ברווח יש גם מזל.</p><p>תשחק שוב ותראה: אותן החלטות יכולות להיגמר אחרת לגמרי.</p><div class="btns"><button class="go" id="again">משחק חדש</button><button id="toEx">למבחן המסכם</button></div></div>`}
- else h+=`<div id="news" class="${cr?'crash':''}" role="status">${G.news[G.t]}</div><div class="assets">${AS.map((a,i)=>{const ch=G.t?(P[i]/(G.px[G.t-1][i]||1)-1)*100:0,own=G.u[i]*P[i],x=P[i]<=0;return`<div class="asset"><h3>${a[0]}</h3><p>${a[1]}<br><b>${a[2]}</b></p><div>${x?'<b>החברה נסגרה</b>':`מחיר: <b>${sh(P[i])}</b> ${G.t?pc(ch):''}`}</div><div>יש לך: <b>${sh(own)}</b></div><div class="btns"><button data-b="${i}" aria-label="לקנות ${a[0]} ב-100 שקלים" ${x||G.cash<1?'disabled':''}>לקנות ב-100</button><button data-l="${i}" aria-label="למכור ${a[0]} ב-100 שקלים" ${own<1?'disabled':''}>למכור ב-100</button></div></div>`}).join('')}</div><div class="btns"><button class="go" id="turn">להמשיך חצי שנה (${G.t+1} מתוך ${T})</button><button id="again">משחק חדש</button></div>`;
+ else h+=`<div id="news" class="${cr?'crash':''}" role="status">${G.news[G.t]}</div><p id="did" role="status">${G.msg}</p><div class="assets">${AS.map((a,i)=>{const ch=G.t?(P[i]/(G.px[G.t-1][i]||1)-1)*100:0,own=G.u[i]*P[i],x=P[i]<=0;return`<div class="asset"><h3>${a[0]}</h3><p>${a[1]}<br><b>${a[2]}</b></p><div>${x?'<b>החברה נסגרה</b>':`מחיר: <b>${sh(P[i])}</b> ${G.t?pc(ch):''}`}</div><div>יש לך: <b>${nf(G.u[i])} יחידות</b>${own?`, שוות ${sh(own)}`:''}</div>${x?'':`<label for="q${i}">כמה יחידות?</label><div class="qty"><button data-m="${i}" aria-label="פחות">−</button><input id="q${i}" inputmode="numeric" autocomplete="off" value="${G.q[i]}"><button data-p="${i}" aria-label="עוד">+</button></div><div class="sum" id="s${i}" aria-live="polite"></div><div class="btns"><button class="go" data-b="${i}">לקנות</button><button data-l="${i}">למכור</button></div>`}</div>`}).join('')}</div><div class="btns"><button class="go" id="turn">להמשיך חצי שנה (${G.t+1} מתוך ${T})</button><button id="again">משחק חדש</button></div>`;
  $('simBody').innerHTML=h;
- $('simBody').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=Math.min(100,G.cash);G.cash-=x;G.u[i]+=x/P[i];G.trades++;re(b)});
- $('simBody').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=+b.dataset.l,own=G.u[i]*P[i],x=Math.min(100,own);G.cash+=x;G.u[i]=x===own?0:G.u[i]-x/P[i];G.trades++;if(cr)G.panic=true;re(b)});
- const re=b=>{const q=b.dataset.b?`[data-b="${b.dataset.b}"]`:`[data-l="${b.dataset.l}"]`;save();drawSim();$('simBody').querySelector(q)?.focus({preventScroll:true})};
+ const at=(k,i)=>$('simBody').querySelector(`[data-${k}="${i}"]`);
+ const upd=i=>{const n=G.q[i],c=n*P[i],own=G.u[i];$('s'+i).innerHTML=`<div>${nf(n)} × ${sh(P[i])}, סך הכול <b>${sh(c)}</b></div><div>${!n?'כאן בוחרים כמות.':c<=G.cash?`אחרי הקנייה יישאר לך <b>${sh(G.cash-c)}</b>`:`<span class="down">לקנייה חסר לך ${sh(c-G.cash)}</span>`}</div>`;at('b',i).disabled=!n||c>G.cash;at('l',i).disabled=!n||n>own;at('m',i).disabled=n<=1};
+ const deal=(i,sg)=>{const n=G.q[i],c=n*P[i];if(!n||(sg>0?c>G.cash:n>G.u[i]))return;G.cash-=sg*c;G.u[i]+=sg*n;G.trades++;if(sg<0&&cr)G.panic=true;G.msg=`${sg>0?'קנית':'מכרת'} ${nf(n)} יחידות של ${AS[i][0]} ב-${sh(c)}. נשאר לך להשקיע ${sh(G.cash)}.`;save();drawSim();const b=at(sg>0?'b':'l',i);(b.disabled?$('q'+i):b).focus({preventScroll:true})};
+ if(!end)AS.forEach((_,i)=>{if(!$('q'+i))return;const set=n=>{G.q[i]=Math.max(0,Math.min(9999,n));save();upd(i)};
+  $('q'+i).oninput=e=>{const d=e.target.value.replace(/\D/g,'');if(d!==e.target.value)e.target.value=d;set(+d)};
+  at('m',i).onclick=()=>{set(Math.max(1,G.q[i]-1));$('q'+i).value=G.q[i]};at('p',i).onclick=()=>{set(G.q[i]+1);$('q'+i).value=G.q[i]};
+  at('b',i).onclick=()=>deal(i,1);at('l',i).onclick=()=>deal(i,-1);upd(i)});
  if($('toEx'))$('toEx').onclick=()=>show('s11');
  $('again').onclick=()=>{S.sim=gen();save();drawSim();scrollTo(0,0)};
- if(!end)$('turn').onclick=()=>{const w=G.u.map((u,i)=>u*P[i]),inv=w.reduce((a,x)=>a+x,0);if(inv>=300&&(w[0]>=inv*.4||w.filter(x=>x>=inv*.15).length>=3))G.mix++;G.t++;if(G.cs.includes(G.t)&&inv>=100)G.held=true;G.hist.push(val(G));save();drawSim()}}
+ if(!end)$('turn').onclick=()=>{const w=G.u.map((u,i)=>u*P[i]),inv=w.reduce((a,x)=>a+x,0);if(inv>=300&&(w[0]>=inv*.4||w.filter(x=>x>=inv*.15).length>=3))G.mix++;G.msg='';G.t++;if(G.cs.includes(G.t)&&inv>=100)G.held=true;G.hist.push(val(G));save();drawSim()}}
+
+/* ---------- מי משחק ---------- */
+function hello(){for(const m of['hud','map','play','sim'])$(m).hidden=true;$('hello').hidden=false;$('nameIn').value='';
+ const n=Object.keys(DB.u);$('who').hidden=!n.length;$('whoList').replaceChildren(...n.map(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>enter(k);return b}));scrollTo(0,0)}
+const load=x=>{const t={...fresh(),...x};if(t.sim&&t.sim.v!==2)t.sim=null;return t};
+const enter=k=>{S=load(DB.u[k]);fix(document.body);show('map')};
+$('nameForm').onsubmit=e=>{e.preventDefault();const k=$('nameIn').value.replace(/\s+/g,' ').trim();if(!k){$('nameIn').focus();return}
+ if(!Object.hasOwn(DB.u,k)){DB.u[k]={...load(old),name:k};old=null;try{localStorage.removeItem(KEY)}catch{}}
+ DB.u[k].g=$('gf').checked?'f':'m';enter(k)};
+$('swap').onclick=()=>{save();hello()};
 
 /* ---------- התחלה ---------- */
-const boot=d=>{try{const x=d?.ans?d:JSON.parse(localStorage.getItem(KEY));if(x?.ans)S={...S,...x}}catch{}show((S.view==='map'||ST.some(s=>s.id===S.view))?S.view:'map',true)};
+const boot=d=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};const x=get(KEY2);if(x?.u)DB=x;const o=get(KEY);if(o?.ans)old=o;
+ const c=d?.name?d:Object.hasOwn(DB.u,DB.cur)?DB.u[DB.cur]:null;if(!c){hello();return}
+ S=load(c);fix(document.body);show(S.view==='map'||ST.some(s=>s.id===S.view)?S.view:'map',true)};
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
