@@ -28,10 +28,10 @@ svg{display:block;width:100%;max-width:520px;margin:6px auto;direction:ltr;overf
 footer{padding:22px 0 40px;font-size:14px;color:var(--mut)}
 </style>
 <div class="hero"><div class="wrap"><h1>זוויות ומינוסים</h1><p>הכנה למבחן במתמטיקה. גרור את המחסום ותראה מה קורה לזוויות.</p><div id="heroW"></div>
-<div class="row"><label for="nm"><b>איך קוראים לך?</b></label><input id="nm" autocomplete="off" maxlength="30"></div></div></div>
+<div class="row"><label for="nm"><b>איך קוראים לך?</b></label><input id="nm" autocomplete="off" maxlength="30" enterkeyhint="go"></div><p id="need" role="alert" style="margin:10px 0 0" hidden><b>קודם תכתוב את השם שלך כאן.</b></p><p id="hi" style="margin:12px 0 0" hidden></p><div class="row" style="margin-top:12px"><button class="main" id="go1">מתחילים ללמוד</button><button id="go2">ישר למבחן</button></div></div></div>
 <div class="wrap sec"><h2>גיאומטריה</h2><p class="mut">מתחילים מאפס. מומלץ לפי הסדר, אבל הכול פתוח.</p><div id="sg"></div></div>
 <div class="wrap sec"><h2>אלגברה</h2><div id="sa"></div></div>
-<div class="test"><div class="wrap"><h2>המבחן</h2><p>16 שאלות, 100 נקודות: 70 בגיאומטריה ו-30 באלגברה. בלי רמזים, ובכל פעם עם מספרים חדשים. כדאי דף ועיפרון.</p><p id="best"></p><p>בסוף תקבל ציון והסבר לכל שאלה, ומסמך עם התוצאות לשלוח לאמא.</p><p id="need" role="alert" hidden><b>קודם תכתוב את השם שלך למעלה.</b></p><button class="main" id="goT">מתחילים מבחן</button> <button id="lastR" hidden>לתוצאות האחרונות</button></div></div>
+<div class="test"><div class="wrap"><h2>המבחן</h2><p>16 שאלות, 100 נקודות: 70 בגיאומטריה ו-30 באלגברה. בלי רמזים, ובכל פעם עם מספרים חדשים. כדאי דף ועיפרון.</p><p id="best"></p><p>בסוף תקבל ציון והסבר לכל שאלה, ומסמך עם התוצאות לשלוח לאמא.</p><button class="main" id="goT">מתחילים מבחן</button> <button id="lastR" hidden>לתוצאות האחרונות</button></div></div>
 <footer><div class="wrap">נוצר ע"י גיתית בר-אל כהן</div></footer>
 </main>
 <main id="view" hidden>
@@ -195,7 +195,7 @@ const solve=q=>`<div class="box"><h3>ככה פותרים</h3><ol>${q.sol.map(s=>
 /* ---------- מסכים ---------- */
 function show(v){$('home').hidden=v;$('view').hidden=!v;scrollTo(0,0)}
 function home(){for(const[k,g]of[['sg',1],['sa',0]]){$(k).innerHTML=ST.filter(s=>!!s.g===!!g).map(s=>{const p=S.st[s.id];return`<button class="st" data-s="${s.id}"><b>${s.n}</b><i class="${p?.done?'d':''}">${p?.done?'✓ סיימת':p?.i?`${p.i} מתוך ${s.c.length}`:'התחלה'}</i><span>${s.d}</span></button>`}).join('');$(k).onclick=e=>{const b=e.target.closest('[data-s]');if(b)station(ST.find(s=>s.id===b.dataset.s))}}
- $('best').textContent=S.best===null?'':`הציון הכי גבוה עד עכשיו: ${S.best}`;$('goT').textContent=S.test?'ממשיכים את המבחן':'מתחילים מבחן';$('lastR').hidden=!S.last;show(false)}
+ $('best').textContent=S.best===null?'':`הציון הכי גבוה עד עכשיו: ${S.best}`;$('goT').textContent=S.test?'ממשיכים את המבחן':'מתחילים מבחן';$('lastR').hidden=!S.last;$('go1').textContent=Object.values(S.st).some(p=>p.i||p.done)?'ממשיכים ללמוד':'מתחילים ללמוד';show(false)}
 function station(s){const p=st(s.id);if(p.i>=s.c.length)p.i=0;show(true);$('vt').textContent=s.n;card()
  function next(){p.i++;if(p.i>=s.c.length)p.done=1;save();p.i>=s.c.length?end():card()}
  function card(){const c=s.c[p.i],B=$('body');$('pb').style.width=p.i/s.c.length*100+'%';scrollTo(0,0);c.g?quest(c.g):lesson(c,B)}
@@ -265,8 +265,11 @@ function sent(note=''){const e=$('sd');if(!e||!S.last)return;const r=S.last.rep;
  (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{try{file()}catch{}},50))}
 async function send(){if(!SEND_URL||!S.pend||busy)return sent();busy=1;sent();const r=S.pend;try{const x=await fetch(SEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});if((await x.json()).ok&&S.pend===r)S.pend=null}catch{}busy=0;save();sent()}
 
-$('nm').value=S.name;$('nm').oninput=e=>{S.name=e.target.value.trim();$('need').hidden=true;save()};
-$('goT').onclick=()=>{if(!S.name){$('need').hidden=false;$('nm').focus();return}S.test??=make();save();test()};$('back').onclick=home;$('lastR').onclick=result;
+const hi=()=>{$('hi').hidden=!S.name;$('hi').textContent=S.name?`היי ${S.name}! לחץ על הכפתור כדי להתחיל, או בחר תחנה למטה.`:''};
+const named=()=>{if(S.name)return true;$('need').hidden=false;$('nm').scrollIntoView({block:'center'});$('nm').focus({preventScroll:true});return false};
+const learn=()=>{if(named())station(ST.find(s=>!S.st[s.id]?.done)||ST[0])},exam=()=>{if(!named())return;S.test??=make();save();test()};
+$('nm').value=S.name;hi();$('nm').oninput=e=>{S.name=e.target.value.trim();$('need').hidden=true;hi();save()};$('nm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();learn()}};
+$('go1').onclick=learn;$('go2').onclick=exam;$('goT').onclick=exam;$('back').onclick=home;$('lastR').onclick=result;
 W.adj($('heroW'),()=>{});home();if(S.pend&&SEND_URL)send();addEventListener('online',()=>S.pend&&SEND_URL&&send());
 }
 </script></body></html>
